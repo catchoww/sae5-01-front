@@ -13,8 +13,8 @@ aussi l'application des concepteurs.
 | Ethan SERVILLE           | - |
 | Yannyck DJO-DJOLO-AYESSA | - |
 | Bastien DEHETRE-CORDIER  | - |
-| Nathan GROS              | - |
-| _à compléter_            | - |
+| Nathan GROSS             | - |
+| Timoti GOMES DOS SANTOS  | - |
 
 ## Ce que fait l'application
 
