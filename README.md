@@ -1,54 +1,62 @@
-# Chasse au trésor : interface des participants
+# Treasure Hunt: User Interface
 
-Projet de SAÉ 5.01, BUT Informatique, IUT de Reims.
+SAÉ 5.01 project, BUT Informatique, IUT de Reims.
 
-Ce dépôt contient l'interface des participants. Elle consomme l'API Web exposée par le dépôt
-[`sae5-01-back`](https://github.com/catchoww/sae5-01-back), qui héberge
-aussi l'application des concepteurs.
+This repository contains the participants' interface. It consumes the Web API exposed by the repository
 
-## Équipe
+[`sae5-01-back`](https://github.com/catchoww/sae5-01-back), which also hosts
 
-| Prénom NOM               | Login    |
-| ------------------------ | -------- |
-| Ethan SERVILLE           | - |
-| Yannyck DJO-DJOLO-AYESSA | - |
-| Bastien DEHETRE-CORDIER  | - |
-| Nathan GROSS             | - |
-| Timoti GOMES DOS SANTOS  | - |
+the designers' application.
 
-## Ce que fait l'application
+## Team
 
-Un participant parcourt la liste des chasses disponibles, s'inscrit à celle qui lui plaît, et
-la fait seul. À aucun moment il ne voit plus que l'énigme en cours : un lieu décrit par un
-texte ou une photo, parfois géolocalisé, et une question qui change de forme selon l'énigme.
-Texte libre à saisir, QCM, QR code à scanner, ou passage à proximité d'un point GPS.
+| First Name LAST NAME      | Login    |
+| ------------------------- | -------- |
+| Ethan SERVILLE            | - |
+| Yannyck DJO-DJOLO-AYESSA  | - |
+| Bastien DEHETRE-CORDIER   | - |
+| Nathan GROSS              | - |
+| Timoti GOMES DOS SANTOS   | - |
 
-Quand il trouve la bonne réponse, son temps est enregistré et l'énigme suivante se débloque.
-Une réponse fausse coûte un malus de temps. Il retrouve aussi son score, son avancement dans
-chacune de ses chasses, et son profil.
+## What the Application Does
 
-## Pile technique
+A participant browses the list of available treasure hunts, registers for the one they like,
 
-|               |                                     |
-| ------------- | ----------------------------------- |
-| Bibliothèque  | React                               |
-| Navigation    | routage côté client                 |
-| Mise en forme | _toolkit_ CSS, flexbox, media query |
-| Conception    | mobile first, responsive            |
-| Conteneurs    | Docker et Docker Compose            |
+and completes it alone. At no point do they see more than the current riddle: a location described by
 
-L'interface est pensée pour le téléphone avant tout. La navigation doit donc rester
-utilisable au pouce, lisible en extérieur, et accessible au clavier comme au lecteur d'écran.
+a text or a photo, sometimes geolocated, and a question whose format changes depending on the riddle.
 
-## Prérequis
+Free-text input, multiple-choice questions, QR code scanning, or moving close to a GPS point.
 
-Node.js 24, npm, Git, et une instance de l'API `sae5-01-back` accessible.
+When they find the correct answer, their time is recorded and the next riddle is unlocked.
+
+An incorrect answer results in a time penalty. They can also view their score, their progress in
+
+each of their treasure hunts, and their profile.
+
+## Technical Stack
+
+|                |                                     |
+| -------------- | ----------------------------------- |
+| Library        | React                               |
+| Navigation     | Client-side routing                 |
+| Styling        | CSS toolkit, flexbox, media queries |
+| Design         | Mobile-first, responsive            |
+| Containers     | Docker and Docker Compose           |
+
+The interface is designed primarily for mobile phones. Navigation must therefore remain
+
+thumb-friendly, readable outdoors, and accessible both via keyboard and screen readers.
+
+## Prerequisites
+
+Node.js 24, npm, Git, and an accessible `sae5-01-back` API instance.
 
 ## Installation
 
-> Il n'y a encore rien à installer. Le socle React arrive au premier sprint. Cette section
-> décrira alors le clonage, les dépendances, la configuration de l'adresse de l'API, les tests
-> et le démarrage du serveur de développement.
+> There is nothing to install yet. The React foundation will arrive in the first sprint. This section
+> will then describe cloning, dependencies, API address configuration, testing,
+> and starting the development server.
 
 ```bash
 git clone https://github.com/catchoww/sae5-01-front.git
@@ -57,39 +65,47 @@ cd sae5-01-front
 
 ## Configuration
 
-> Cette section listera les variables d'environnement, à commencer par l'adresse de l'API Web à
-> interroger.
+> This section will list the environment variables, starting with the address of the Web API
+> to query.
 
-## Comptes de démonstration
+## Demo Accounts
 
-> Les comptes viennent des _fixtures_ du back, qui n'existent pas encore. Cette section
-> reprendra les identifiants des participants de démonstration, les chasses auxquelles ils sont
-> inscrits et leur état d'avancement.
+> The accounts come from the back-end fixtures, which do not exist yet. This section
+> will include the credentials of the demo participants, the treasure hunts they are
+> registered for, and their progress status.
 
 ## Tests
 
-> Rien à lancer pour le moment.
+> Nothing to run for now.
 
-## Fonctionnalités
+## Features
 
-> À remplir au fil des livraisons, pour décrire ce que l'interface permet vraiment de faire.
+> To be completed as deliveries progress, describing what the interface actually allows users to do.
 
-## Contribuer
+## Contributing
 
-La branche `main` est protégée, personne n'y commite directement. On travaille sur une branche,
-on ouvre une merge request, un partenaire relit, et on fusionne.
+The `main` branch is protected; nobody commits directly to it. We work on a branch,
 
-Les branches portent en préfixe le type du commit : `feat/hunt-list`, `fix/login-redirect`,
-`docs/readme`, `chore/eslint-config`. Les messages suivent les
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) et s'écrivent en
-anglais.
+open a merge request, a teammate reviews it, and then it is merged.
 
-Un commit apporte une seule chose. Une dépendance ajoutée, une configuration modifiée, un
-composant, un jeu de tests, ou une fonctionnalité. Pas deux.
+Branch names use the commit type as a prefix: `feat/hunt-list`, `fix/login-redirect`,
 
-Pour la relecture, comptez une approbation minimum, pas d'auto-approbation, et changez de
-relecteur d'une fois sur l'autre. Rebasez votre branche sur `main` avant de demander la fusion,
-ça évite les conflits au moment du merge.
+`docs/readme`, `chore/eslint-config`. Commit messages follow the
 
-Tout le code s'écrit en anglais : fichiers, dossiers, fonctions, variables, composants, _props_,
-états, contextes et classes CSS. Seules les interfaces utilisateur sont en français.
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are written in
+
+English.
+
+A commit should contain only one change. One dependency added, one configuration modified, one
+
+component, one test suite, or one feature. Not two.
+
+For reviews, require at least one approval, no self-approval, and change
+
+reviewers from one merge request to the next. Rebase your branch onto `main` before requesting a merge;
+
+this avoids conflicts at merge time.
+
+All code must be written in English: files, folders, functions, variables, components, `props`,
+
+states, contexts, and CSS classes. Only user interfaces are written in French.
