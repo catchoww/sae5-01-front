@@ -53,6 +53,17 @@
   --shadow-sticker-xs: 2px 2px 0 #2c1a16;
 }
 
+/*
+ * Textures. Each one is a single variable, so replacing an image is a
+ * one-line change. The paths are relative to this file; Vite fingerprints
+ * the files.
+ */
+:root {
+  --tex-paper: url('../assets/textures/paper.webp');
+  --tex-sea: url('../assets/textures/sea.webp');
+  --tex-wood: url('../assets/textures/wood.webp');
+}
+
 @layer base {
   html {
     font-family: var(--font-ui);
@@ -61,8 +72,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /*
+   * One focus ring for the whole app. Surfaces that are too dark for an ink
+   * ring (sea, wood) set --focus-ring to gold, and every descendant inherits it.
+   */
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--focus-ring, var(--color-ink));
     outline-offset: 3px;
   }
 
@@ -76,4 +91,29 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Grounds. A sticker always sits on one of these, never on a flat colour. */
+@utility surface-paper {
+  background-color: var(--color-cream);
+  background-image: var(--tex-paper);
+  background-blend-mode: multiply;
+  background-size: 600px 600px;
+}
+
+@utility surface-sea {
+  --focus-ring: var(--color-gold);
+  background-color: var(--color-sea);
+  background-image:
+    radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(11 42 49 / 0.7) 100%), var(--tex-sea);
+  background-size:
+    100% 100%,
+    320px auto;
+}
+
+@utility surface-wood {
+  --focus-ring: var(--color-gold);
+  background-color: var(--color-wood);
+  background-image: var(--tex-wood);
+  background-size: 240px 240px;
 }
