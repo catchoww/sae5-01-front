@@ -10,13 +10,13 @@ the designers' application.
 
 ## Team
 
-| First Name LAST NAME      | Login    |
-| ------------------------- | -------- |
-| Ethan SERVILLE            | - |
-| Yannyck DJO-DJOLO AYESSA  | - |
-| Bastien DEHETRE-CORDIER   | - |
-| Nathan GROSS              | - |
-| Timoti GOMES DOS SANTOS   | - |
+| First Name LAST NAME     | Login    |
+| ------------------------ | -------- |
+| Ethan SERVILLE           | - |
+| Yannyck DJO-DJOLO AYESSA | - |
+| Bastien DEHETRE-CORDIER  | - |
+| Nathan GROSS             | - |
+| Timoti GOMES DOS SANTOS  | - |
 
 ## What the Application Does
 
@@ -36,13 +36,13 @@ each of their treasure hunts, and their profile.
 
 ## Technical Stack
 
-|                |                                     |
-| -------------- | ----------------------------------- |
-| Library        | React                               |
-| Navigation     | Client-side routing                 |
-| Styling        | CSS toolkit, flexbox, media queries |
-| Design         | Mobile-first, responsive            |
-| Containers     | Docker and Docker Compose           |
+|            |                           |
+| ---------- | ------------------------- |
+| Library    | React                     |
+| Navigation | Client-side routing       |
+| Styling    | Tailwind CSS v4, flexbox  |
+| Design     | Mobile-first, responsive  |
+| Containers | Docker and Docker Compose |
 
 The interface is designed primarily for mobile phones. Navigation must therefore remain
 
@@ -61,7 +61,11 @@ Node.js 24, npm, Git, and an accessible `sae5-01-back` API instance.
 ```bash
 git clone https://github.com/catchoww/sae5-01-front.git
 cd sae5-01-front
+npm install
 ```
+
+Styling uses [Tailwind CSS v4](https://tailwindcss.com/): design tokens live in `src/styles/app.css`,
+and utility classes are sorted automatically on commit by `prettier-plugin-tailwindcss`.
 
 ## Configuration
 
