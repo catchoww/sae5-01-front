@@ -1,5 +1,5 @@
 function App() {
-  return <main></main>;
+  return <main className="surface-paper"></main>;
 }
 
 export default App;
