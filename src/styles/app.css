@@ -1,1 +1,79 @@
 @import 'tailwindcss';
+
+/*
+ * Design tokens. Tailwind's default colours, shadows and radii are removed on
+ * purpose: the only values that exist are the project's, so a bg-blue-500 or
+ * a shadow-lg cannot slip in.
+ */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+
+  /* Client palette, plus the sea blues added for the map and the headers. */
+  --color-ink: #2c1a16;
+  --color-ink-soft: rgb(44 26 22 / 0.68);
+  --color-ink-faint: rgb(44 26 22 / 0.45);
+  --color-burgundy: #7b241c;
+  --color-vermilion: #c0392b;
+  --color-gold: #d4af37;
+  --color-paper: #fffaf0;
+  --color-cream: #fdf4e3;
+  --color-sand: #f7ecd4;
+  --color-parchment: #f1e3c4;
+  --color-sea: #1c5563;
+  --color-abyss: #0b2a31;
+  --color-verdigris: #2f7d6e;
+  --color-wood: #3a231c;
+  --color-white: #ffffff;
+
+  --font-display: 'Rye', Georgia, serif;
+  --font-ui: 'Fredoka Variable', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+  --font-riddle: 'Spectral', Georgia, serif;
+
+  /* Small uppercase labels above fields and sections. */
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.13em;
+  --text-label--font-weight: 700;
+
+  --radius-card: 18px;
+  --radius-button: 16px;
+  --radius-field: 14px;
+  --radius-tab: 12px;
+
+  /*
+   * The "sticker" look: a hard offset shadow, no blur. The offset shrinks
+   * with depth: 4px for a card or a button, 3px for a chip inside it, 2px
+   * for a small badge inside that.
+   */
+  --shadow-sticker: 4px 4px 0 #2c1a16;
+  --shadow-sticker-sm: 3px 3px 0 #2c1a16;
+  --shadow-sticker-xs: 2px 2px 0 #2c1a16;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-ui);
+    color: var(--color-ink);
+    background-color: var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
