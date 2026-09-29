@@ -12,9 +12,9 @@ export function ErrorIcon(props: SVGAttributes<SVGSVGElement>) {
       aria-hidden="true"
       {...props}
     >
-      <path d="M14 5 L24.5 23 H3.5 Z" />
-      <line x1="14" y1="12" x2="14" y2="17" />
-      <line x1="14" y1="20.3" x2="14" y2="20.3" />
+      <path d="M14 4.2l10.6 19H3.4Z" />
+      <path d="M14 11.2v5.6" />
+      <path d="M14 20.2h.01" />
     </svg>
   );
 }
