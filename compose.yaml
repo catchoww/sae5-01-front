@@ -1,0 +1,10 @@
+services:
+  front:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
+    image: sae5-01-front
+    ports:
+      - "8080:80"
+    restart: unless-stopped
