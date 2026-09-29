@@ -1,16 +1,10 @@
 @import 'tailwindcss';
 
-/*
- * Design tokens. Tailwind's default colours, shadows and radii are removed on
- * purpose: the only values that exist are the project's, so a bg-blue-500 or
- * a shadow-lg cannot slip in.
- */
 @theme {
   --color-*: initial;
   --shadow-*: initial;
   --radius-*: initial;
 
-  /* Client palette, plus the sea blues added for the map and the headers. */
   --color-ink: #2c1a16;
   --color-ink-soft: rgb(44 26 22 / 0.68);
   --color-ink-faint: rgb(44 26 22 / 0.45);
@@ -32,7 +26,6 @@
   --font-hand: 'Caveat', cursive;
   --font-riddle: 'Spectral', Georgia, serif;
 
-  /* Small uppercase labels above fields and sections. */
   --text-label: 0.6875rem;
   --text-label--line-height: 1.2;
   --text-label--letter-spacing: 0.13em;
@@ -43,21 +36,11 @@
   --radius-field: 14px;
   --radius-tab: 12px;
 
-  /*
-   * The "sticker" look: a hard offset shadow, no blur. The offset shrinks
-   * with depth: 4px for a card or a button, 3px for a chip inside it, 2px
-   * for a small badge inside that.
-   */
   --shadow-sticker: 4px 4px 0 #2c1a16;
   --shadow-sticker-sm: 3px 3px 0 #2c1a16;
   --shadow-sticker-xs: 2px 2px 0 #2c1a16;
 }
 
-/*
- * Textures. Each one is a single variable, so replacing an image is a
- * one-line change. The paths are relative to this file; Vite fingerprints
- * the files.
- */
 :root {
   --tex-paper: url('../assets/textures/paper.webp');
   --tex-sea: url('../assets/textures/sea.webp');
@@ -72,10 +55,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /*
-   * One focus ring for the whole app. Surfaces that are too dark for an ink
-   * ring (sea, wood) set --focus-ring to gold, and every descendant inherits it.
-   */
   :focus-visible {
     outline: 3px solid var(--focus-ring, var(--color-ink));
     outline-offset: 3px;
@@ -93,7 +72,6 @@
   }
 }
 
-/* Grounds. A sticker always sits on one of these, never on a flat colour. */
 @utility surface-paper {
   background-color: var(--color-cream);
   background-image: var(--tex-paper);
@@ -116,4 +94,9 @@
   background-color: var(--color-wood);
   background-image: var(--tex-wood);
   background-size: 240px 240px;
+}
+
+/* IA : pb-safe-4 = pb-4 plus the iOS home indicator zone (needs viewport-fit=cover). */
+@utility pb-safe-* {
+  padding-bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom));
 }
