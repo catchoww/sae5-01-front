@@ -67,6 +67,46 @@ npm install
 Styling uses [Tailwind CSS v4](https://tailwindcss.com/): design tokens live in `src/styles/app.css`,
 and utility classes are sorted automatically on commit by `prettier-plugin-tailwindcss`.
 
+## Docker
+
+The production image builds the app with Node 24, then serves the static files with nginx.
+
+```bash
+docker compose up --build -d   # build and start on http://localhost:8080
+docker compose down            # stop and remove the container
+```
+
+The API URL defaults to `http://localhost:8000/api`. To target another API, set `VITE_API_URL`
+before building:
+
+```bash
+# bash / WSL
+VITE_API_URL=https://example.org/api docker compose up --build -d
+```
+
+```powershell
+# PowerShell
+$env:VITE_API_URL="https://example.org/api"; docker compose up --build -d
+```
+
+The URL is written into the JavaScript at build time: pointing the front to another API means
+rebuilding the image (`--build`).
+
+nginx serves every client route (`/hunts/3`...) with `index.html`, caches the hashed files in
+`/assets/` for a year, and never caches `index.html` nor the service worker, so a new deployment
+is picked up immediately.
+
+### Building without Compose
+
+```bash
+docker build --build-arg VITE_API_URL=http://localhost:8000/api -t sae5-01-front .
+docker run --rm -p 8080:80 sae5-01-front
+```
+
+`VITE_API_URL` is required: the build fails with `Build argument VITE_API_URL is required` when it
+is missing or empty. A warning `One or more build-args [...] were not consumed` right before it
+means the argument name is misspelled.
+
 ## Configuration
 
 > This section will list the environment variables, starting with the address of the Web API
