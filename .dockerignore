@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.husky
+.env.local
+.env.*.local
+*.log
+Dockerfile
+.dockerignore
+compose*.yaml
+docker-compose*.yml
