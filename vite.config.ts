@@ -31,6 +31,11 @@ export default defineConfig({
           },
         ],
       },
+      workbox: {
+        navigateFallback: 'index.html',
+        globPatterns: ['**/*.{js,css,html}', '**/*.{svg,png,webp,jpg,jpeg}', '**/*-latin-*.woff2'],
+        globIgnores: ['**/*-latin-ext-*'],
+      },
     }),
   ],
 });
