@@ -14,8 +14,8 @@ const placeholderPlayer = { initials: 'ES', seals: 3 };
  */
 export function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="surface-paper flex min-h-dvh flex-col">
-      <header className="surface-sea relative hidden h-25 md:block lg:h-27">
+    <div className="flex min-h-dvh flex-col surface-paper">
+      <header className="relative hidden h-25 surface-sea md:block lg:h-27">
         <div className="relative z-10 flex items-center gap-3.5 px-8 pt-5 lg:gap-4.5 lg:px-20 lg:pt-5.5">
           <Link
             href="/hunts"
