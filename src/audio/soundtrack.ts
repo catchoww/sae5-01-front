@@ -3,13 +3,13 @@
  * <audio> element: the loop is gapless and the volume can be faded (iOS
  * ignores `audio.volume`).
  *
- * The file holds the 60 s loop plus 1 s before and after it, copied from the
+ * The file holds the loop (32 bars at 130 bpm) plus 1 s before and after it, copied from the
  * other end. Looping between LOOP_START and LOOP_END therefore stays seamless
  * even if the MP3 decoder adds a few milliseconds of silence at the start.
  */
 const SOUNDTRACK_URL = '/audio/soundtrack.mp3';
 const LOOP_START = 1;
-const LOOP_END = 61;
+const LOOP_END = LOOP_START + (32 * 4 * 60) / 130;
 const VOLUME = 0.35;
 const FADE_IN = 2;
 const FADE_OUT = 0.6;
