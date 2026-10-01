@@ -1,4 +1,3 @@
-
 /**
  * MCD entity `riddle_progress`: a participant's progress on a riddle.
  *
