@@ -5,6 +5,7 @@ import { RibbonLogo } from './RibbonLogo';
 import { TabBar } from './TabBar';
 import { Wave } from './Wave';
 import { SoundToggle } from '../ui/SoundToggle';
+import { APP_NAME } from '../../brand';
 
 const placeholderPlayer = { initials: 'ES', seals: 3 };
 
@@ -15,12 +16,12 @@ const placeholderPlayer = { initials: 'ES', seals: 3 };
  */
 export function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="surface-paper relative flex min-h-dvh flex-col">
-      <header className="surface-sea relative hidden h-25 md:block lg:h-27">
+    <div className="relative flex min-h-dvh flex-col surface-paper">
+      <header className="relative hidden h-25 surface-sea md:block lg:h-27">
         <div className="relative z-10 flex items-center gap-3.5 px-8 pt-5 lg:gap-4.5 lg:px-20 lg:pt-5.5">
           <Link
             href="/hunts"
-            aria-label="Chasse au Trésor, retour aux chasses"
+            aria-label={`${APP_NAME}, retour aux chasses`}
             className="flex min-h-11 items-center"
           >
             <RibbonLogo className="h-auto w-37.5 lg:w-52.5" />

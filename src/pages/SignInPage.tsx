@@ -13,6 +13,7 @@ import {
   requiredError,
   type FormErrors,
 } from '../utils/validation';
+import { APP_NAME } from '../brand';
 
 type Values = { email: string; password: string };
 type Name = keyof Values;
@@ -68,7 +69,7 @@ export function SignInPage() {
         />
       }
     >
-      <title>Connexion · Chasse au trésor</title>
+      <title>{`Connexion · ${APP_NAME}`}</title>
 
       <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
         <Field
