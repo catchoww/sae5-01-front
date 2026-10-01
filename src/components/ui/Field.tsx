@@ -25,7 +25,7 @@ export function Field({ label, hint, error, id, className, ...props }: FieldProp
 
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="text-label uppercase text-ink-soft">
+      <label htmlFor={inputId} className="text-label text-ink-soft uppercase">
         {label}
       </label>
       <input
