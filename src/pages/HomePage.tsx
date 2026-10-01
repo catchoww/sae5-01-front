@@ -1,16 +1,20 @@
+import { Link } from 'wouter';
 import compass from '../assets/illustrations/compass.webp';
 import island from '../assets/illustrations/island.webp';
 import key from '../assets/illustrations/key.webp';
 import seal from '../assets/illustrations/seal.webp';
 import { APP_NAME } from '../brand';
+import { TreasureTrail } from '../components/home/TreasureTrail';
 import { AppLogo } from '../components/layout/AppLogo';
+import { SeaBackground } from '../components/layout/SeaBackground';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { SoundToggle } from '../components/ui/SoundToggle';
 
 const steps = [
-  { label: 'Choisis une chasse', image: compass },
-  { label: 'Résous sur place', image: key },
-  { label: 'Gagne le sceau', image: seal },
+  { label: 'Choisis une chasse', image: compass, href: '/hunts' },
+  { label: 'Résous sur place', image: key, href: '/my-hunts' },
+  { label: 'Gagne le sceau', image: seal, href: '/profile' },
 ];
 
 /**
@@ -24,10 +28,12 @@ const steps = [
  */
 export function HomePage() {
   return (
-    <div className="min-h-dvh surface-sea">
+    <div className="relative min-h-dvh overflow-hidden surface-sea">
       <title>{`${APP_NAME} · IUT de Reims`}</title>
+      <SeaBackground />
+      <SoundToggle className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-4 z-20" />
 
-      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center px-4 pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-safe-5 md:px-10 md:pt-16 md:pb-safe-10 lg:grid lg:max-w-7xl lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-12 lg:px-12 lg:py-3">
+      <main className="relative mx-auto flex min-h-dvh max-w-3xl flex-col items-center px-4 pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-safe-5 md:px-10 md:pt-16 md:pb-safe-10 lg:grid lg:max-w-7xl lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-12 lg:px-12 lg:py-3">
         <header className="flex flex-col items-center lg:col-start-2 lg:row-start-2">
           <h1>
             <span className="sr-only">{APP_NAME}</span>
@@ -39,14 +45,18 @@ export function HomePage() {
         </header>
 
         <div className="relative mt-3 min-h-64 w-full flex-1 lg:col-start-1 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:flex lg:min-h-0 lg:items-center lg:justify-center">
-          <img
-            src={island}
-            alt=""
-            width={720}
-            height={1302}
-            draggable={false}
-            className="absolute inset-0 size-full object-cover object-top select-none lg:static lg:h-[min(56rem,calc(100dvh-1.5rem))] lg:w-auto"
-          />
+          {/* The picture and its trail share one box, so they move and crop together */}
+          <div className="absolute inset-0 animate-float lg:relative lg:inset-auto lg:aspect-[720/1302] lg:h-[min(56rem,calc(100dvh-1.5rem))]">
+            <img
+              src={island}
+              alt=""
+              width={720}
+              height={1302}
+              draggable={false}
+              className="size-full object-cover object-top select-none"
+            />
+            <TreasureTrail className="absolute inset-0 size-full" />
+          </div>
         </div>
 
         <Card className="relative z-10 -mt-32 w-full px-5 pt-5 pb-4 [--focus-ring:var(--color-ink)] md:p-7 lg:col-start-2 lg:row-start-3 lg:mt-8 lg:max-w-[35rem] lg:justify-self-center lg:p-8">
@@ -55,17 +65,24 @@ export function HomePage() {
           </p>
 
           <ol aria-label="Comment ça marche" className="mt-4 flex gap-2 md:mt-5">
-            {steps.map(({ label, image }) => (
-              <li key={label} className="flex flex-1 flex-col items-center gap-1.5 text-center">
-                <span className="grid size-12 place-items-center rounded-full border-3 border-ink bg-sand md:size-16">
-                  <img
-                    src={image}
-                    alt=""
-                    draggable={false}
-                    className="size-8 object-contain select-none md:size-11"
-                  />
-                </span>
-                <span className="text-xs leading-tight font-medium md:text-sm">{label}</span>
+            {steps.map(({ label, image, href }) => (
+              <li key={label} className="flex-1">
+                <Link
+                  href={href}
+                  className="group flex flex-col items-center gap-1.5 rounded-field p-1 text-center"
+                >
+                  <span className="grid size-12 place-items-center rounded-full border-3 border-ink bg-sand shadow-sticker-xs transition group-hover:-translate-y-0.5 group-hover:shadow-sticker-sm group-active:translate-y-0.5 group-active:shadow-none md:size-16">
+                    <img
+                      src={image}
+                      alt=""
+                      draggable={false}
+                      className="size-8 object-contain select-none md:size-11"
+                    />
+                  </span>
+                  <span className="text-xs leading-tight font-medium underline decoration-ink/30 underline-offset-2 group-hover:decoration-ink md:text-sm">
+                    {label}
+                  </span>
+                </Link>
               </li>
             ))}
           </ol>
