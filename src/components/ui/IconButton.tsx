@@ -1,16 +1,34 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'wouter';
 
-type IconButtonProps = {
+type CommonProps = {
   children: ReactNode;
   'aria-label': string;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'>;
+  className?: string;
+};
+
+type IconButtonAsButton = CommonProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & {
+    href?: undefined;
+  };
+
+type IconButtonAsLink = CommonProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'aria-label' | 'href'> & {
+    href: string;
+  };
+
+type IconButtonProps = IconButtonAsButton | IconButtonAsLink;
 
 /**
- * Round 44px icon-only button. aria-label is required since there is no visible text.
+ * Round 44px icon-only button. Renders a `<button>`, or a router link when
+ * `href` is set. aria-label is required since there is no visible text.
  *
  * @example
  * <IconButton aria-label="Recentrer la carte" onClick={recenter}>
  *   <RecenterIcon />
+ * </IconButton>
+ * <IconButton aria-label="Retour à l'accueil" href="/">
+ *   <BackIcon />
  * </IconButton>
  */
 export function IconButton({ children, className, ...props }: IconButtonProps) {
@@ -21,8 +39,18 @@ export function IconButton({ children, className, ...props }: IconButtonProps) {
     .filter(Boolean)
     .join(' ');
 
+  if (props.href !== undefined) {
+    const linkProps = props as Omit<IconButtonAsLink, 'children' | 'className'>;
+    return (
+      <Link className={classes} {...linkProps}>
+        {children}
+      </Link>
+    );
+  }
+
+  const buttonProps = props as Omit<IconButtonAsButton, 'children' | 'className'>;
   return (
-    <button type="button" className={classes} {...props}>
+    <button type="button" className={classes} {...buttonProps}>
       {children}
     </button>
   );
