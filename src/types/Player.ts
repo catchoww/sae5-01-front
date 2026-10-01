@@ -5,8 +5,8 @@
 
 export interface Player {
   id: number;
-  firstname: string;
-  lastname: string;
+  firstName: string;
+  lastName: string;
   // Leaderboard name should be firstname + lastname
   // or a nickname chosen by user, in which case:
   // nickname:string;
