@@ -59,6 +59,39 @@
       transform: translateX(320px);
     }
   }
+
+  --animate-trail: trail 2.6s ease-in-out 0.8s both;
+  --animate-mark: mark-in 0.4s ease-out 3.3s both, mark-pulse 2.2s ease-in-out 3.7s infinite;
+
+  @keyframes trail {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes mark-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.18);
+    }
+  }
 }
 
 :root {
