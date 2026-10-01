@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import type { ChangeEvent, SubmitEvent } from 'react';
-import { Link } from 'wouter';
+import { Link, Redirect, useSearch } from 'wouter';
+import { ApiError } from '../api/client';
+import { violationsByField } from '../api/violations';
 import compassEmblem from '../assets/illustrations/compass-emblem.webp';
+import { nextPath } from '../auth/nextPath';
+import { register } from '../auth/register';
+import { signIn } from '../auth/session';
+import { useSession } from '../auth/useSession';
+import { APP_NAME } from '../brand';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -16,10 +23,11 @@ import {
   requiredError,
   type FormErrors,
 } from '../utils/validation';
-import { APP_NAME } from '../brand';
 
 type Values = { firstName: string; lastName: string; email: string; password: string };
 type Name = keyof Values;
+
+const NAMES: Name[] = ['firstName', 'lastName', 'email', 'password'];
 
 function validate(values: Values): FormErrors<Name> {
   return compactErrors({
@@ -30,7 +38,27 @@ function validate(values: Values): FormErrors<Name> {
   });
 }
 
+/** The back's 422 messages for the fields of this form, the others ignored. */
+function serverErrors(error: unknown): FormErrors<Name> {
+  const byField = violationsByField(error);
+  return compactErrors(
+    Object.fromEntries(NAMES.map((name) => [name, byField[name]])) as Record<
+      Name,
+      string | undefined
+    >,
+  );
+}
+
+function signUpErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    return 'Le serveur a rencontré un problème. Réessaie dans un instant.';
+  }
+  return 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.';
+}
+
 export function SignUpPage() {
+  const session = useSession();
+  const search = useSearch();
   const [values, setValues] = useState<Values>({
     firstName: '',
     lastName: '',
@@ -39,6 +67,12 @@ export function SignUpPage() {
   });
   const [errors, setErrors] = useState<FormErrors<Name>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Already signed in, or just signed in after creating the account.
+  if (session) {
+    return <Redirect to={nextPath(search)} replace />;
+  }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const name = event.target.name as Name;
@@ -50,17 +84,50 @@ export function SignUpPage() {
     }
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) {
+      return;
+    }
+    // React empties currentTarget once the handler yields, keep the form for after the await.
+    const form = event.currentTarget;
     setFormError(null);
     const nextErrors = validate(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      focusFirstError(event.currentTarget, nextErrors);
+      focusFirstError(form, nextErrors);
       return;
     }
-    // TODO: call the API here (next ticket). On a 422 for the email, show the notice:
-    // setFormError('Un compte existe déjà avec cette adresse.');
+
+    const registration = {
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      email: values.email.trim(),
+      password: values.password,
+    };
+
+    setSubmitting(true);
+    try {
+      await register(registration);
+    } catch (error) {
+      const fieldErrors = serverErrors(error);
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
+        focusFirstError(form, fieldErrors);
+      } else {
+        setFormError(signUpErrorMessage(error));
+      }
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      await signIn(registration.email, registration.password);
+      // The session update re-renders this page, which redirects.
+    } catch {
+      setFormError('Ton compte est créé, mais la connexion a échoué. Connecte-toi pour embarquer.');
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -81,7 +148,12 @@ export function SignUpPage() {
     >
       <title>{`Créer un compte · ${APP_NAME}`}</title>
 
-      <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+        className="mt-6 flex flex-col gap-4"
+      >
         <div className="flex gap-3">
           <Field
             label="Prénom"
@@ -136,8 +208,8 @@ export function SignUpPage() {
           </Notice>
         )}
 
-        <Button variant="primary" type="submit">
-          Créer mon compte
+        <Button variant="primary" type="submit" aria-disabled={submitting}>
+          {submitting ? 'Création du compte…' : 'Créer mon compte'}
         </Button>
       </form>
 
