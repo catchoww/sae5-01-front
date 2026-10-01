@@ -1,6 +1,12 @@
 import type { SVGAttributes } from 'react';
+import { APP_NAME } from '../../brand';
 
-export function RibbonLogo(props: SVGAttributes<SVGSVGElement>) {
+/**
+ * Logo of the app, for now a ribbon carrying its name. Decorative: whoever
+ * uses it gives the name to screen readers (sr-only text or aria-label).
+ * Replacing the logo means rewriting this file only.
+ */
+export function AppLogo(props: SVGAttributes<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 350 96" aria-hidden="true" {...props}>
       <g className="stroke-ink" strokeWidth={3.2} strokeLinejoin="round">
@@ -9,7 +15,7 @@ export function RibbonLogo(props: SVGAttributes<SVGSVGElement>) {
         <path className="fill-burgundy" d="M342 24L322 58L342 90" />
       </g>
       <text x="175" y="66" textAnchor="middle" fontSize={31} className="fill-paper font-display">
-        Chasse au Trésor
+        {APP_NAME}
       </text>
     </svg>
   );
