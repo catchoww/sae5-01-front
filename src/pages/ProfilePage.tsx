@@ -1,3 +1,22 @@
+import { useLocation } from 'wouter';
+import { signOut } from '../auth/session';
+import { Button } from '../components/ui/Button';
+
 export function ProfilePage() {
-  return <h1 className="font-display text-3xl text-burgundy md:text-4xl">Profil</h1>;
+  const [, navigate] = useLocation();
+
+  function handleSignOut() {
+    // Leave the protected pages first, otherwise the guard would add ?next=/profile.
+    navigate('/login', { replace: true });
+    signOut();
+  }
+
+  return (
+    <>
+      <h1 className="font-display text-3xl text-burgundy md:text-4xl">Profil</h1>
+      <Button variant="paper" onClick={handleSignOut} className="mt-6 md:w-fit">
+        Se déconnecter
+      </Button>
+    </>
+  );
 }
