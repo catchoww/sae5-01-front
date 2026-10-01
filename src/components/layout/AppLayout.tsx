@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import seal from '../../assets/illustrations/seal.webp';
-import { RibbonLogo } from './RibbonLogo';
+import { AppLogo } from './AppLogo';
 import { TabBar } from './TabBar';
 import { Wave } from './Wave';
 import { SoundToggle } from '../ui/SoundToggle';
@@ -24,7 +24,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             aria-label={`${APP_NAME}, retour aux chasses`}
             className="flex min-h-11 items-center"
           >
-            <RibbonLogo className="h-auto w-37.5 lg:w-52.5" />
+            <AppLogo className="h-auto w-37.5 lg:w-52.5" />
           </Link>
           <div className="ml-auto lg:ml-5">
             <TabBar />
