@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BackIcon } from '../icons/BackIcon';
 import { IconButton } from '../ui/IconButton';
 import { Wave } from './Wave';
+import { SoundToggle } from '../ui/SoundToggle';
 
 type AuthLayoutProps = {
   title: string;
@@ -26,9 +27,9 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   return (
-    <div className="surface-paper flex min-h-dvh flex-col lg:flex-row">
+    <div className="flex min-h-dvh flex-col surface-paper lg:flex-row">
       <div
-        className={`surface-sea relative shrink-0 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-1/2 lg:items-center lg:justify-center ${seaClassName}`}
+        className={`relative shrink-0 surface-sea lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-1/2 lg:items-center lg:justify-center ${seaClassName}`}
       >
         <IconButton
           href="/"
@@ -37,6 +38,7 @@ export function AuthLayout({
         >
           <BackIcon className="size-6" />
         </IconButton>
+        <SoundToggle className="absolute top-[calc(env(safe-area-inset-top)+1rem)] left-17 z-20" />
         {illustration}
         <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full lg:hidden" />
       </div>

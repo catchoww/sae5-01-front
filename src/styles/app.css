@@ -51,6 +51,59 @@
       transform: translateY(-6px) rotate(1.5deg);
     }
   }
+
+  --animate-sea-drift: sea-drift 60s linear infinite;
+
+  @keyframes sea-drift {
+    to {
+      transform: translateX(320px);
+    }
+  }
+
+  --animate-trail: trail 2.6s ease-in-out 0.8s both;
+  --animate-mark: mark-in 0.4s ease-out 3.3s both, mark-pulse 2.2s ease-in-out 3.7s infinite;
+
+  @keyframes trail {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes mark-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.18);
+    }
+  }
+
+  --animate-float: float 9s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
 }
 
 :root {
@@ -111,4 +164,15 @@
 /* IA : pb-safe-4 = pb-4 plus the iOS home indicator zone (needs viewport-fit=cover). */
 @utility pb-safe-* {
   padding-bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom));
+}
+
+/* Wave texture alone, for a sea layer that moves (see SeaBackground). */
+@utility sea-waves {
+  background-image: var(--tex-sea);
+  background-size: 320px auto;
+}
+
+/* The dark edges of surface-sea, as a layer of its own. */
+@utility sea-vignette {
+  background-image: radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(11 42 49 / 0.7) 100%);
 }
