@@ -4,6 +4,7 @@ import seal from '../../assets/illustrations/seal.webp';
 import { RibbonLogo } from './RibbonLogo';
 import { TabBar } from './TabBar';
 import { Wave } from './Wave';
+import { SoundToggle } from '../ui/SoundToggle';
 
 const placeholderPlayer = { initials: 'ES', seals: 3 };
 
@@ -14,8 +15,8 @@ const placeholderPlayer = { initials: 'ES', seals: 3 };
  */
 export function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col surface-paper">
-      <header className="relative hidden h-25 surface-sea md:block lg:h-27">
+    <div className="surface-paper relative flex min-h-dvh flex-col">
+      <header className="surface-sea relative hidden h-25 md:block lg:h-27">
         <div className="relative z-10 flex items-center gap-3.5 px-8 pt-5 lg:gap-4.5 lg:px-20 lg:pt-5.5">
           <Link
             href="/hunts"
@@ -43,6 +44,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             {placeholderPlayer.seals}
             <span className="hidden lg:inline">sceaux</span>
           </Link>
+          <SoundToggle />
           <Link
             href="/profile"
             aria-label="Mon profil"
@@ -53,6 +55,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </div>
         <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full" />
       </header>
+
+      <SoundToggle className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-4 z-10 md:hidden" />
 
       <main className="flex-1 px-4 pt-11 pb-6 md:px-10 md:pt-7.5 lg:px-20 lg:pt-8.5">
         {children}

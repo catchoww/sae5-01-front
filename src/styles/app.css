@@ -39,6 +39,18 @@
   --shadow-sticker: 4px 4px 0 #2c1a16;
   --shadow-sticker-sm: 3px 3px 0 #2c1a16;
   --shadow-sticker-xs: 2px 2px 0 #2c1a16;
+
+  --animate-bob: bob 5s ease-in-out infinite;
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-1.5deg);
+    }
+    50% {
+      transform: translateY(-6px) rotate(1.5deg);
+    }
+  }
 }
 
 :root {
