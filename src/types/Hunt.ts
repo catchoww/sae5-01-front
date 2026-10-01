@@ -1,17 +1,18 @@
-/** Deduced from models and not in MCD to confirm with group. */
-export type HuntStatus = 'draft' | 'published' | 'archived';
+/** STatus of the hunt
+ * Deduced from models and MCD.
+ */
+export type status = 'draft' | 'published' | 'archived';
 
 /**
- * Valeurs que l'API calculera par agrégation (sur les participations et
- * les énigmes), jamais stockées telles quelles en base.
+ * Calculated values obtained through participation. not stored in database
  */
 export interface HuntStats {
   riddlesCount: number;
-  /** Nombre de joueur·ses inscrit·es sur la chasse. */
+  /** Total number of players  */
   players: number;
-  /** Nombre de joueur·ses ayant terminé la chasse. */
+  /** number of finishers */
   finishers: number;
-  /** Meilleur temps total (secondes) parmi les participations terminées. */
+  /** Mest time to resolve */
   record: number | null;
 }
 
@@ -22,7 +23,7 @@ export interface Hunt {
   creatorId: number;
   name: string;
   description: string;
-  status: HuntStatus;
+  status: status;
   /** `null` while unpublished */
   publishedAt: string | null;
   stats: HuntStats;
