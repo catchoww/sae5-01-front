@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import type { ChangeEvent, SubmitEvent } from 'react';
-import { Link } from 'wouter';
+import { Link, Redirect, useSearch } from 'wouter';
+import { ApiError } from '../api/client';
 import ship from '../assets/illustrations/ship.webp';
+import { nextPath } from '../auth/nextPath';
+import { signIn } from '../auth/session';
+import { useSession } from '../auth/useSession';
+import { APP_NAME } from '../brand';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -13,7 +18,6 @@ import {
   requiredError,
   type FormErrors,
 } from '../utils/validation';
-import { APP_NAME } from '../brand';
 
 type Values = { email: string; password: string };
 type Name = keyof Values;
@@ -25,10 +29,28 @@ function validate(values: Values): FormErrors<Name> {
   });
 }
 
+function signInErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 401) {
+    return 'Adresse ou mot de passe incorrect.';
+  }
+  if (error instanceof ApiError) {
+    return 'Le serveur a rencontré un problème. Réessaie dans un instant.';
+  }
+  return 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.';
+}
+
 export function SignInPage() {
+  const session = useSession();
+  const search = useSearch();
   const [values, setValues] = useState<Values>({ email: '', password: '' });
   const [errors, setErrors] = useState<FormErrors<Name>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Already signed in, or just signed in: go where the player was heading.
+  if (session) {
+    return <Redirect to={nextPath(search)} replace />;
+  }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const name = event.target.name as Name;
@@ -40,8 +62,11 @@ export function SignInPage() {
     }
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) {
+      return;
+    }
     setFormError(null);
     const nextErrors = validate(values);
     setErrors(nextErrors);
@@ -49,8 +74,15 @@ export function SignInPage() {
       focusFirstError(event.currentTarget, nextErrors);
       return;
     }
-    // call the API here
-    // setFormError('Adresse ou mot de passe incorrect.');
+
+    setSubmitting(true);
+    try {
+      await signIn(values.email.trim(), values.password);
+      // The session update re-renders this page, which redirects.
+    } catch (error) {
+      setFormError(signInErrorMessage(error));
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -71,7 +103,12 @@ export function SignInPage() {
     >
       <title>{`Connexion · ${APP_NAME}`}</title>
 
-      <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+        className="mt-6 flex flex-col gap-4"
+      >
         <Field
           label="Adresse universitaire"
           name="email"
@@ -102,8 +139,8 @@ export function SignInPage() {
           </Notice>
         )}
 
-        <Button variant="primary" type="submit">
-          Embarquer !
+        <Button variant="primary" type="submit" aria-disabled={submitting}>
+          {submitting ? 'Embarquement…' : 'Embarquer !'}
         </Button>
       </form>
 

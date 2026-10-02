@@ -6,6 +6,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { HomePage } from './pages/HomePage';
+import { RequireAuth } from './auth/RequireAuth';
 
 function App() {
   return (
@@ -15,14 +16,16 @@ function App() {
       <Route path="/signup" component={SignUpPage} />
 
       <Route>
-        <AppLayout>
-          <Switch>
-            <Route path="/hunts" component={HuntsPage} />
-            <Route path="/my-hunts" component={MyHuntsPage} />
-            <Route path="/profile" component={ProfilePage} />
-            <Redirect to="/hunts" replace />
-          </Switch>
-        </AppLayout>
+        <RequireAuth>
+          <AppLayout>
+            <Switch>
+              <Route path="/hunts" component={HuntsPage} />
+              <Route path="/my-hunts" component={MyHuntsPage} />
+              <Route path="/profile" component={ProfilePage} />
+              <Redirect to="/hunts" replace />
+            </Switch>
+          </AppLayout>
+        </RequireAuth>
       </Route>
     </Switch>
   );
