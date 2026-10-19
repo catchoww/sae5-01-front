@@ -7,6 +7,7 @@ import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { HomePage } from './pages/HomePage';
 import { RequireAuth } from './auth/RequireAuth';
+import { test } from './pages/test.tsx';
 
 function App() {
   return (
@@ -14,7 +15,7 @@ function App() {
       <Route path="/" component={HomePage} />
       <Route path="/login" component={SignInPage} />
       <Route path="/signup" component={SignUpPage} />
-
+      <Route path="/test" component={test} />
       <Route>
         <RequireAuth>
           <AppLayout>
