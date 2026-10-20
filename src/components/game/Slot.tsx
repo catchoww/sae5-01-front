@@ -6,16 +6,18 @@ type SlotProps = {
   className?: string;
 };
 
-export default function Slot({ children, label, className = '' }: SlotProps) {
+export function Slot({ children, label, className = '' }: SlotProps) {
   const size = 'grid size-11 shrink-0 place-items-center rounded-full';
   if (children) {
     return (
       <span
         role={label ? 'img' : undefined}
         aria-label={label}
-        className={`${size} border-2 border-ink bg-paper shadow-[0_2px_0_var(--color-ink)] ${className}`}
+        className={`${size} border-2 border-ink bg-paper shadow-[2px_2px_0_var(--color-ink)] ${className}`}
       >
-        {children}
+        <span className="grid size-7 place-items-center *:max-h-full *:max-w-full">
+          {children}
+        </span>
       </span>
     );
   }
