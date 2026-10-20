@@ -48,7 +48,7 @@ export function Seal({ size = 48, letter = null, empty = false, className = '' }
         <span
           aria-hidden="true"
           style={{ fontSize: size * 0.5 }}
-          className="relative font-display leading-none text-gold"
+          className="relative font-display leading-none text-seal-letter"
         >
           {letter}
         </span>
