@@ -7,12 +7,7 @@ type SealProps = {
   className?: string;
 };
 
-export default function Seal({
-  size = 48,
-  letter = null,
-  empty = false,
-  className = '',
-}: SealProps) {
+export function Seal({ size = 48, letter = null, empty = false, className = '' }: SealProps) {
   if (empty) {
     return (
       <svg
@@ -37,20 +32,23 @@ export default function Seal({
 
   return (
     <span
+      role="img"
+      aria-label={letter ? `Sceau ${letter}` : "Sceau de l'IUT de Reims"}
       style={{ width: size, height: size }}
       className={`relative inline-grid shrink-0 place-items-center ${className}`}
     >
       <img
         src={sealImg}
-        alt={letter ? '' : "Sceau de l'IUT de Reims"}
+        alt=""
         width={size}
         height={size}
         className="absolute inset-0 size-full object-contain"
       />
       {letter && (
         <span
+          aria-hidden="true"
           style={{ fontSize: size * 0.5 }}
-          className="font-rye relative font-display leading-none text-gold"
+          className="relative font-display leading-none text-gold"
         >
           {letter}
         </span>
