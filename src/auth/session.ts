@@ -21,10 +21,12 @@ const STORAGE_KEY = 'auth.token';
 const listeners = new Set<() => void>();
 const storedToken = readStoredToken();
 let session: Session | null = toSession(storedToken);
+let expired = false;
 let expiryTimer: number | undefined;
 // A token kept from an earlier visit that has expired since, or that cannot be read.
 if (storedToken && !session) {
   storeToken(null);
+  expired = decodeClaims(storedToken) !== null;
 }
 scheduleExpiry();
 
@@ -81,6 +83,7 @@ function update(token: string | null): void {
 
 /** The session ends on its own: the token expired, or the API no longer accepts it. */
 function expire(): void {
+  expired = true;
   storeToken(null);
   update(null);
 }
@@ -100,17 +103,24 @@ export function subscribeToSession(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Whether the last session expired, rather than ended by signing out. */
+export function hasExpired(): boolean {
+  return expired;
+}
+
 /** Throws an ApiError with status 401 for a wrong email or password. */
 export async function signIn(email: string, password: string): Promise<void> {
   const { token } = await apiRequest<{ token: string }>('/login', {
     method: 'POST',
     body: { email, password },
   });
+  expired = false;
   storeToken(token);
   update(token);
 }
 
 export function signOut(): void {
+  expired = false;
   storeToken(null);
   update(null);
 }

@@ -4,7 +4,7 @@ import { Link, Redirect, useSearch } from 'wouter';
 import { ApiError } from '../api/client';
 import ship from '../assets/illustrations/ship.webp';
 import { nextPath } from '../auth/nextPath';
-import { signIn } from '../auth/session';
+import { hasExpired, signIn } from '../auth/session';
 import { useSession } from '../auth/useSession';
 import { APP_NAME } from '../brand';
 import { AuthLayout } from '../components/layout/AuthLayout';
@@ -46,6 +46,7 @@ export function SignInPage() {
   const [errors, setErrors] = useState<FormErrors<Name>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [sessionExpired] = useState(hasExpired);
 
   // Already signed in, or just signed in: go where the player was heading.
   if (session) {
@@ -109,6 +110,12 @@ export function SignInPage() {
         aria-busy={submitting}
         className="mt-6 flex flex-col gap-4"
       >
+        {sessionExpired && !formError && (
+          <Notice variant="info" role="status">
+            Ta session a expiré, reconnecte-toi.
+          </Notice>
+        )}
+
         <Field
           label="Adresse universitaire"
           name="email"
