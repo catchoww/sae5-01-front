@@ -19,8 +19,15 @@ type Claims = { username: string; roles: string[]; exp: number };
 const STORAGE_KEY = 'auth.token';
 
 const listeners = new Set<() => void>();
-let session: Session | null = toSession(readStoredToken());
+const storedToken = readStoredToken();
+let session: Session | null = toSession(storedToken);
+let expired = false;
 let expiryTimer: number | undefined;
+// A token kept from an earlier visit that has expired since, or that cannot be read.
+if (storedToken && !session) {
+  storeToken(null);
+  expired = decodeClaims(storedToken) !== null;
+}
 scheduleExpiry();
 
 function decodeClaims(token: string): Claims | null {
@@ -64,7 +71,7 @@ function storeToken(token: string | null): void {
 function scheduleExpiry(): void {
   window.clearTimeout(expiryTimer);
   if (session) {
-    expiryTimer = window.setTimeout(signOut, session.expiresAt - Date.now());
+    expiryTimer = window.setTimeout(expire, session.expiresAt - Date.now());
   }
 }
 
@@ -72,6 +79,13 @@ function update(token: string | null): void {
   session = toSession(token);
   scheduleExpiry();
   listeners.forEach((listener) => listener());
+}
+
+/** The session ends on its own: the token expired, or the API no longer accepts it. */
+function expire(): void {
+  expired = true;
+  storeToken(null);
+  update(null);
 }
 
 window.addEventListener('storage', (event) => {
@@ -89,34 +103,44 @@ export function subscribeToSession(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Whether the last session expired, rather than ended by signing out. */
+export function hasExpired(): boolean {
+  return expired;
+}
+
 /** Throws an ApiError with status 401 for a wrong email or password. */
 export async function signIn(email: string, password: string): Promise<void> {
   const { token } = await apiRequest<{ token: string }>('/login', {
     method: 'POST',
     body: { email, password },
   });
+  expired = false;
   storeToken(token);
   update(token);
 }
 
 export function signOut(): void {
+  expired = false;
   storeToken(null);
   update(null);
 }
 
 /**
  * apiRequest with the player's token. A 401 means the token is no longer
- * accepted: the session ends, which sends the player back to sign in.
+ * accepted: the session expires, and RequireAuth sends the player to sign in,
+ * then back to the page they were on.
  */
 export async function authRequest<T>(
   path: string,
   options: Omit<RequestOptions, 'token'> = {},
 ): Promise<T> {
+  const token = session?.token;
   try {
-    return await apiRequest<T>(path, { ...options, token: session?.token });
+    return await apiRequest<T>(path, { ...options, token });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) {
-      signOut();
+    // Only if that token is still the session's: the player may have signed in again meanwhile.
+    if (token && token === session?.token && error instanceof ApiError && error.status === 401) {
+      expire();
     }
     throw error;
   }
