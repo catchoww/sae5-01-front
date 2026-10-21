@@ -20,6 +20,7 @@
   --color-verdigris: #2f7d6e;
   --color-wood: #3a231c;
   --color-white: #ffffff;
+  --color-seal-letter: var(--color-gold);
 
   --font-display: 'Rye', Georgia, serif;
   --font-ui: 'Fredoka Variable', system-ui, sans-serif;
@@ -104,6 +105,77 @@
       transform: translateY(-8px);
     }
   }
+
+  --animate-sway: sway 3.6s ease-in-out infinite;
+
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(4deg);
+    }
+  }
+
+  --animate-drift: drift 4.4s ease-in-out infinite;
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateX(-8px);
+    }
+    50% {
+      transform: translateX(8px);
+    }
+  }
+
+  --animate-flutter: flutter 1.5s ease-in-out infinite;
+
+  @keyframes flutter {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(0.92) rotate(-3deg);
+      opacity: 0.8;
+    }
+  }
+
+  --animate-beam: beam 2.4s ease-in-out infinite;
+
+  @keyframes beam {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  --animate-ripple: ripple 1.8s ease-out infinite;
+
+  @keyframes ripple {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  --animate-turn: turn 16s linear infinite;
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 :root {
@@ -175,4 +247,15 @@
 /* The dark edges of surface-sea, as a layer of its own. */
 @utility sea-vignette {
   background-image: radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(11 42 49 / 0.7) 100%);
+}
+
+@utility sunburst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in oklab, var(--color-gold) 90%, transparent) 0deg 8deg,
+    transparent 8deg 24deg
+  );
+  border-radius: 9999px;
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: var(--animate-turn);
 }

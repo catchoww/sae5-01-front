@@ -14,7 +14,6 @@ function App() {
       <Route path="/" component={HomePage} />
       <Route path="/login" component={SignInPage} />
       <Route path="/signup" component={SignUpPage} />
-
       <Route>
         <RequireAuth>
           <AppLayout>
