@@ -19,8 +19,13 @@ type Claims = { username: string; roles: string[]; exp: number };
 const STORAGE_KEY = 'auth.token';
 
 const listeners = new Set<() => void>();
-let session: Session | null = toSession(readStoredToken());
+const storedToken = readStoredToken();
+let session: Session | null = toSession(storedToken);
 let expiryTimer: number | undefined;
+// A token kept from an earlier visit that has expired since, or that cannot be read.
+if (storedToken && !session) {
+  storeToken(null);
+}
 scheduleExpiry();
 
 function decodeClaims(token: string): Claims | null {
