@@ -132,7 +132,7 @@ export function SignUpPage() {
 
   return (
     <AuthLayout
-      title="Rejoins l'équipage"
+      title="Monte à bord !"
       subtitle="trente secondes, et tu peux partir !"
       seaClassName="h-36 md:h-44"
       illustration={
