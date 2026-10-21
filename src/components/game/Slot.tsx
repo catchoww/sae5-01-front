@@ -15,9 +15,7 @@ export function Slot({ children, label, className = '' }: SlotProps) {
         aria-label={label}
         className={`${size} border-2 border-ink bg-paper shadow-[2px_2px_0_var(--color-ink)] ${className}`}
       >
-        <span className="grid size-7 place-items-center *:max-h-full *:max-w-full">
-          {children}
-        </span>
+        <span className="grid size-7 place-items-center *:max-h-full *:max-w-full">{children}</span>
       </span>
     );
   }

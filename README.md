@@ -1,5 +1,7 @@
 # Treasure Hunt: User Interface
 
+[![pipeline status](https://github.com/catchoww/sae5-01-front/badges/main/pipeline.svg)](https://github.com/catchoww/sae5-01-front/-/commits/main)
+
 SAÉ 5.01 project, BUT Informatique, IUT de Reims.
 
 This repository contains the participants' interface. It consumes the Web API exposed by the repository
