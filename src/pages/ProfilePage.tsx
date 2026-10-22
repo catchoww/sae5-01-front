@@ -1,5 +1,6 @@
 import { useLocation } from 'wouter';
 import { signOut } from '../auth/session';
+import { APP_NAME } from '../brand';
 import { Button } from '../components/ui/Button';
 
 export function ProfilePage() {
@@ -13,6 +14,7 @@ export function ProfilePage() {
 
   return (
     <>
+      <title>{`Profil · ${APP_NAME}`}</title>
       <h1 className="font-display text-3xl text-burgundy md:text-4xl">Profil</h1>
       <Button variant="paper" onClick={handleSignOut} className="mt-6 md:w-fit">
         Se déconnecter
