@@ -36,6 +36,12 @@ export function CrewsPage() {
     setAttempt((current) => current + 1);
   }
 
+  function removeCrew(crewId: number) {
+    if (state.status === 'ready') {
+      setState({ status: 'ready', crews: state.crews.filter((crew) => crew.id !== crewId) });
+    }
+  }
+
   function addCrew(crew: Crew) {
     if (state.status === 'ready') {
       setState({ status: 'ready', crews: [...state.crews, crew] });
@@ -84,7 +90,7 @@ export function CrewsPage() {
           <ul className="grid gap-4 lg:grid-cols-2">
             {state.crews.map((crew) => (
               <li key={crew.id}>
-                <CrewCard crew={crew} />
+                <CrewCard crew={crew} onLeft={removeCrew} />
               </li>
             ))}
           </ul>

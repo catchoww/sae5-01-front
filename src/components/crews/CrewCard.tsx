@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
+import { ApiError } from '../../api/client';
+import { leaveCrew } from '../../api/crews';
 import type { Crew } from '../../types/exports';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { Notice } from '../ui/Notice';
+import { crewErrorMessage } from './crewErrorMessage';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
@@ -10,8 +14,13 @@ function memberCount(count: number): string {
 }
 
 /** One crew of the player: its name, its members, and what they can do with it. */
-export function CrewCard({ crew }: { crew: Crew }) {
+export function CrewCard({ crew, onLeft }: { crew: Crew; onLeft: (crewId: number) => void }) {
   const [copy, setCopy] = useState<CopyState>('idle');
+  const [confirming, setConfirming] = useState(false);
+  // After "Annuler", the focus goes back to the button that opened the confirmation.
+  const [focusLeave, setFocusLeave] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
 
   // The "copied" message fades out on its own.
   useEffect(() => {
@@ -29,6 +38,31 @@ export function CrewCard({ crew }: { crew: Crew }) {
     } catch {
       // No clipboard access (blocked, or an insecure origin): the code stays readable above.
       setCopy('failed');
+    }
+  }
+
+  function cancelLeave() {
+    setConfirming(false);
+    setFocusLeave(true);
+  }
+
+  async function confirmLeave() {
+    if (leaving) {
+      return;
+    }
+    setLeaving(true);
+    setLeaveError(null);
+    try {
+      await leaveCrew(crew.id);
+      onLeft(crew.id);
+    } catch (error) {
+      // 404: the player already left, from another tab for instance.
+      if (error instanceof ApiError && error.status === 404) {
+        onLeft(crew.id);
+        return;
+      }
+      setLeaveError(crewErrorMessage(error));
+      setLeaving(false);
     }
   }
 
@@ -52,6 +86,36 @@ export function CrewCard({ crew }: { crew: Crew }) {
         {copy === 'copied' && 'Code copié !'}
         {copy === 'failed' && 'Copie impossible : note le code à la main.'}
       </p>
+
+      {confirming ? (
+        <div className="mt-2 flex flex-col gap-3">
+          <Notice variant="info">
+            Quitter « {crew.name} » ? Tes scores déjà faits avec l'équipage restent.
+          </Notice>
+          {leaveError && (
+            <Notice variant="error" role="alert">
+              {leaveError}
+            </Notice>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <Button variant="danger" onClick={confirmLeave} aria-disabled={leaving}>
+              {leaving ? 'Départ…' : "Quitter l'équipage"}
+            </Button>
+            <Button variant="paper" onClick={cancelLeave} autoFocus>
+              Annuler
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          variant="danger"
+          onClick={() => setConfirming(true)}
+          autoFocus={focusLeave}
+          className="mt-2"
+        >
+          Quitter l'équipage
+        </Button>
+      )}
     </Card>
   );
 }
