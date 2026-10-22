@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { fetchMyCrews } from '../api/crews';
 import { APP_NAME } from '../brand';
+import { CreateCrewForm } from '../components/crews/CreateCrewForm';
 import { CrewCard } from '../components/crews/CrewCard';
 import { BackIcon } from '../components/icons/BackIcon';
 import { Button } from '../components/ui/Button';
@@ -32,6 +33,15 @@ export function CrewsPage() {
   function retry() {
     setState({ status: 'loading' });
     setAttempt((current) => current + 1);
+  }
+
+  function addCrew(crew: Crew) {
+    if (state.status === 'ready') {
+      setState({ status: 'ready', crews: [...state.crews, crew] });
+    } else {
+      // The list never loaded: the API answers again, load it with the new crew.
+      retry();
+    }
   }
 
   return (
@@ -79,6 +89,10 @@ export function CrewsPage() {
           </ul>
         )}
       </section>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:max-w-4xl">
+        <CreateCrewForm onCreated={addCrew} />
+      </div>
     </>
   );
 }
