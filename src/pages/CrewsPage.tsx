@@ -4,6 +4,7 @@ import { fetchMyCrews } from '../api/crews';
 import { APP_NAME } from '../brand';
 import { CreateCrewForm } from '../components/crews/CreateCrewForm';
 import { CrewCard } from '../components/crews/CrewCard';
+import { JoinCrewForm } from '../components/crews/JoinCrewForm';
 import { BackIcon } from '../components/icons/BackIcon';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -92,6 +93,7 @@ export function CrewsPage() {
 
       <div className="mt-8 grid gap-4 md:grid-cols-2 lg:max-w-4xl">
         <CreateCrewForm onCreated={addCrew} />
+        <JoinCrewForm onJoined={addCrew} />
       </div>
     </>
   );
