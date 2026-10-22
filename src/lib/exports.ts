@@ -2,3 +2,4 @@ export * from './FormatDuration';
 export * from './ToRoman';
 export * from './SealLetter';
 export * from './BagObject';
+export * from './Initials';

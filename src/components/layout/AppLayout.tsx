@@ -5,9 +5,10 @@ import { AppLogo } from './AppLogo';
 import { TabBar } from './TabBar';
 import { Wave } from './Wave';
 import { SoundToggle } from '../ui/SoundToggle';
+import { UserIcon } from '../icons/UserIcon';
 import { APP_NAME } from '../../brand';
-
-const placeholderPlayer = { initials: 'ES', seals: 3 };
+import { useProfile } from '../../auth/useProfile';
+import { initials } from '../../lib/exports';
 
 /**
  * Frame of every player screen. On phones the tab bar sticks to the bottom;
@@ -15,6 +16,12 @@ const placeholderPlayer = { initials: 'ES', seals: 3 };
  * the profile badge.
  */
 export function AppLayout({ children }: { children: ReactNode }) {
+  const profileState = useProfile();
+  const profile = profileState.status === 'ready' ? profileState.profile : null;
+  // 0 and 1 take the singular in French.
+  const singular = profile !== null && profile.sealCount <= 1;
+  const sealWord = singular ? 'sceau' : 'sceaux';
+
   return (
     <div className="relative flex min-h-dvh flex-col surface-paper">
       <header className="relative hidden h-25 surface-sea md:block lg:h-27">
@@ -31,7 +38,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
           <Link
             href="/profile"
-            aria-label={`${placeholderPlayer.seals} sceaux gagnés`}
+            aria-label={
+              profile
+                ? `${profile.sealCount} ${sealWord} ${singular ? 'gagné' : 'gagnés'}`
+                : 'Sceaux gagnés'
+            }
             className="flex items-center gap-1.75 rounded-field border-3 border-ink bg-paper px-2.75 py-1.75 text-sm font-bold shadow-sticker-sm lg:ml-auto"
           >
             <img
@@ -42,16 +53,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
               draggable={false}
               className="size-6.5 select-none"
             />
-            {placeholderPlayer.seals}
-            <span className="hidden lg:inline">sceaux</span>
+            {/* Until the profile arrives, a hidden 0 keeps the counter at its size. */}
+            <span className={profile ? undefined : 'invisible'}>{profile?.sealCount ?? 0}</span>
+            <span className="hidden lg:inline">{sealWord}</span>
           </Link>
           <SoundToggle />
           <Link
             href="/profile"
             aria-label="Mon profil"
+            title={profile ? `${profile.firstName} ${profile.lastName}` : undefined}
             className="grid size-12 place-items-center rounded-full border-3 border-ink bg-gold font-display text-lg shadow-sticker-sm"
           >
-            {placeholderPlayer.initials}
+            {profile && initials(profile.firstName, profile.lastName)}
+            {profileState.status === 'error' && <UserIcon className="size-6" />}
           </Link>
         </div>
         <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full" />
