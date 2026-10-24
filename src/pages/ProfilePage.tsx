@@ -16,7 +16,10 @@ export function ProfilePage() {
     <>
       <title>{`Profil · ${APP_NAME}`}</title>
       <h1 className="font-display text-3xl text-burgundy md:text-4xl">Profil</h1>
-      <Button variant="paper" onClick={handleSignOut} className="mt-6 md:w-fit">
+      <Button variant="paper" href="/crews" className="mt-6 md:w-fit">
+        Mes équipages
+      </Button>
+      <Button variant="paper" onClick={handleSignOut} className="mt-4 md:w-fit">
         Se déconnecter
       </Button>
     </>
