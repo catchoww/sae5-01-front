@@ -316,6 +316,15 @@ export const participations: Participation[] = [
   participationColbert,
 ];
 
+/**
+ * Place of each finished participation among the players of its hunt.
+ * Not in the API yet: the leaderboard will provide it.
+ */
+export const finishRanks: Record<number, number> = {
+  [participationSecretsBU.id]: 9,
+  [participationColbert.id]: 10,
+};
+
 /* -------------------------------------------------------------------------- */
 /* Progress — 4 first halts resolved on "Le trésor du bâtiment M"    */
 /* -------------------------------------------------------------------------- */
