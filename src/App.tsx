@@ -1,5 +1,6 @@
 import { Redirect, Route, Switch } from 'wouter';
 import { AppLayout } from './components/layout/AppLayout';
+import { CrewsPage } from './pages/CrewsPage';
 import { HuntsPage } from './pages/HuntsPage';
 import { MyHuntsPage } from './pages/MyHuntsPage';
 import { ProfilePage } from './pages/ProfilePage';
