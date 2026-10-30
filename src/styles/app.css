@@ -19,6 +19,8 @@
   --color-abyss: #0b2a31;
   --color-verdigris: #2f7d6e;
   --color-wood: #3a231c;
+  --color-copper: #e9b8a6;
+  --color-foam: #cfe6e2;
   --color-white: #ffffff;
   --color-seal-letter: var(--color-gold);
 
@@ -40,6 +42,8 @@
   --shadow-sticker: 4px 4px 0 #2c1a16;
   --shadow-sticker-sm: 3px 3px 0 #2c1a16;
   --shadow-sticker-xs: 2px 2px 0 #2c1a16;
+
+  --inset-shadow-podium: inset 0 -6px 0 rgb(0 0 0 / 0.35);
 
   --animate-bob: bob 5s ease-in-out infinite;
 
