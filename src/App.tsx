@@ -30,6 +30,7 @@ function App() {
                   <Route path="/hunts" component={HuntsPage} />
                   <Route path="/my-hunts" component={MyHuntsPage} />
                   <Route path="/profile" component={ProfilePage} />
+                  <Route path="/crews" component={CrewsPage} />
                   <Redirect to="/hunts" replace />
                 </Switch>
               </AppLayout>
