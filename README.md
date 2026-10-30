@@ -4,11 +4,9 @@
 
 SAÉ 5.01 project, BUT Informatique, IUT de Reims.
 
-This repository contains the participants' interface. It consumes the Web API exposed by the repository
-
-[`sae5-01-back`](https://github.com/catchoww/sae5-01-back), which also hosts
-
-the designers' application.
+This repository holds the players' interface, an installable web app built mobile first. It calls
+the Web API of the [`sae5-01-back`](https://github.com/catchoww/sae5-01-back)
+repository, which also hosts the designers' back office.
 
 ## Team
 
@@ -22,52 +20,104 @@ the designers' application.
 
 ## What the Application Does
 
-A participant browses the list of available treasure hunts, registers for the one they like,
+A player browses the published treasure hunts and joins one, alone or with one of their crews.
+They only ever see the riddle they are on: a place described by a text or a photo, sometimes on a
+map, and a question whose form depends on the riddle (free text, multiple choice, QR code to scan,
+or a GPS point to reach). A right answer records their time and unlocks the next riddle, a wrong
+one adds a time penalty. They follow their hunts, the leaderboard of each hunt, their crews and
+their profile.
 
-and completes it alone. At no point do they see more than the current riddle: a location described by
+## What Works Today
 
-a text or a photo, sometimes geolocated, and a question whose format changes depending on the riddle.
+- The home page, with a background music the player turns on and off; the choice is remembered.
+- Sign-up and sign-in against the API, with the API's validation messages shown on each field.
+- The session: the JWT is kept in `localStorage`, so a reload keeps the player signed in. It is
+  dropped when it expires or when the API refuses it, and the sign-in page then says the session
+  has expired.
+- The pages after sign-in sit behind a guard that sends a signed-out visitor to `/login`, then back
+  to the page they asked for.
+- The app layout and its tab bar: « Chasses », « Mes chasses », « Profil » (with the sign-out button).
+- The installable app (PWA), updated automatically at the next visit after a deployment.
 
-Free-text input, multiple-choice questions, QR code scanning, or moving close to a GPS point.
+The pages after sign-in only show their title for now: the hunts, the riddles, the leaderboard and
+the crews are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the API
+for the components being built.
 
-When they find the correct answer, their time is recorded and the next riddle is unlocked.
-
-An incorrect answer results in a time penalty. They can also view their score, their progress in
-
-each of their treasure hunts, and their profile.
+| Route       | Page                                    | Signed in |
+| ----------- | --------------------------------------- | --------- |
+| `/`         | home                                    | no        |
+| `/login`    | sign-in                                 | no        |
+| `/signup`   | sign-up                                 | no        |
+| `/hunts`    | published hunts (default after sign-in) | yes       |
+| `/my-hunts` | the player's hunts                      | yes       |
+| `/profile`  | profile and sign-out                    | yes       |
 
 ## Technical Stack
 
-|            |                           |
-| ---------- | ------------------------- |
-| Library    | React                     |
-| Navigation | Client-side routing       |
-| Styling    | Tailwind CSS v4, flexbox  |
-| Design     | Mobile-first, responsive  |
-| Containers | Docker and Docker Compose |
+|              |                                         |
+| ------------ | --------------------------------------- |
+| Library      | React 19 and TypeScript                 |
+| Build        | Vite                                    |
+| Routing      | wouter                                  |
+| Styling      | Tailwind CSS v4                         |
+| PWA          | vite-plugin-pwa                         |
+| Code quality | ESLint, Prettier, Husky and lint-staged |
+| Containers   | Docker, nginx to serve the built files  |
 
-The interface is designed primarily for mobile phones. Navigation must therefore remain
-
-thumb-friendly, readable outdoors, and accessible both via keyboard and screen readers.
+The interface is designed for phones first: navigation stays within thumb reach, readable outdoors,
+and usable with a keyboard and a screen reader.
 
 ## Prerequisites
 
-Node.js 24, npm, Git, and an accessible `sae5-01-back` API instance.
+Node.js 24, npm and Git, plus a running `sae5-01-back` API (see its README:
+`docker compose up -d` starts it on http://localhost:8000).
 
 ## Installation
-
-> There is nothing to install yet. The React foundation will arrive in the first sprint. This section
-> will then describe cloning, dependencies, API address configuration, testing,
-> and starting the development server.
 
 ```bash
 git clone https://github.com/catchoww/sae5-01-front.git
 cd sae5-01-front
 npm install
+npm run dev
 ```
 
-Styling uses [Tailwind CSS v4](https://tailwindcss.com/): design tokens live in `src/styles/app.css`,
-and utility classes are sorted automatically on commit by `prettier-plugin-tailwindcss`.
+The app opens on http://localhost:5173. The back accepts requests from `localhost` on any port,
+so nothing else is needed when the API runs on its default address.
+
+## Configuration
+
+The variables live in `.env`, which is committed. To change one on your machine only, write it in
+a `.env.local` file, which Git ignores.
+
+| Variable              | Default                     | Use                                      |
+| --------------------- | --------------------------- | ---------------------------------------- |
+| `VITE_API_URL`        | `http://localhost:8000/api` | address of the API, `/api` included      |
+| `VITE_APP_NAME`       | `Chasse au Trésor`          | name of the app and of the PWA           |
+| `VITE_APP_SHORT_NAME` | `Chasse`                    | name under the icon of the installed app |
+
+The variables are written into the JavaScript at build time: changing one means restarting
+`npm run dev` or building again.
+
+## Scripts
+
+| Command                | What it does                                    |
+| ---------------------- | ----------------------------------------------- |
+| `npm run dev`          | development server with hot reload              |
+| `npm run build`        | type check, then production build into `dist/`  |
+| `npm run preview`      | serves the production build locally             |
+| `npm run lint`         | ESLint                                          |
+| `npm run format`       | formats `src/` with Prettier                    |
+| `npm run format:check` | checks the formatting without changing anything |
+
+At each commit, Husky runs lint-staged on the staged files: `eslint --fix` and Prettier, which also
+sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm run format:check` and
+`npm run build` on every merge request and on `main`. There are no automated tests yet.
+
+## Styling
+
+The design tokens (colors, fonts, shadows, radii) live in the Tailwind theme, in
+`src/styles/app.css`. The fonts (Rye, Fredoka, Caveat and Spectral) are self-hosted through
+Fontsource.
 
 ## Docker
 
@@ -94,9 +144,9 @@ $env:VITE_API_URL="https://example.org/api"; docker compose up --build -d
 The URL is written into the JavaScript at build time: pointing the front to another API means
 rebuilding the image (`--build`).
 
-nginx serves every client route (`/hunts/3`...) with `index.html`, caches the hashed files in
-`/assets/` for a year, and never caches `index.html` nor the service worker, so a new deployment
-is picked up immediately.
+nginx serves every client route (`/hunts`, `/profile`...) with `index.html`, caches the hashed
+files in `/assets/` for a year, and never caches `index.html` nor the service worker, so a new
+deployment is picked up at once.
 
 ### Building without Compose
 
@@ -109,49 +159,32 @@ docker run --rm -p 8080:80 sae5-01-front
 is missing or empty. A warning `One or more build-args [...] were not consumed` right before it
 means the argument name is misspelled.
 
-## Configuration
-
-> This section will list the environment variables, starting with the address of the Web API
-> to query.
-
 ## Demo Accounts
 
-> The accounts come from the back-end fixtures, which do not exist yet. This section
-> will include the credentials of the demo participants, the treasure hunts they are
-> registered for, and their progress status.
+The accounts come from the back's demo dataset (`composer db` in `sae5-01-back`).
 
-## Tests
+| Email             | Password | Account                                                       |
+| ----------------- | -------- | ------------------------------------------------------------- |
+| `joueur@test.com` | `azerty` | player, one hunt in progress, one finished, member of 2 crews |
 
-> Nothing to run for now.
-
-## Features
-
-> To be completed as deliveries progress, describing what the interface actually allows users to do.
+Any visitor can also create an account from `/signup`. The crew « Les Écumeurs » can be joined
+with the code `ECUMEURS`.
 
 ## Contributing
 
-The `main` branch is protected; nobody commits directly to it. We work on a branch,
-
-open a merge request, a teammate reviews it, and then it is merged.
+The `main` branch is protected; nobody commits directly to it. We work on a branch, open a merge
+request, a teammate reviews it, and then it is merged.
 
 Branch names use the commit type as a prefix: `feat/hunt-list`, `fix/login-redirect`,
-
 `docs/readme`, `chore/eslint-config`. Commit messages follow the
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are
+written in English.
 
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are written in
+A commit holds one change: one dependency, one configuration, one component, one test suite, or
+one feature. Not two.
 
-English.
+A merge request needs at least one approval, never from its author, and the reviewer changes from
+one merge request to the next. Rebase your branch onto `main` before asking for the merge.
 
-A commit should contain only one change. One dependency added, one configuration modified, one
-
-component, one test suite, or one feature. Not two.
-
-For reviews, require at least one approval, no self-approval, and change
-
-reviewers from one merge request to the next. Rebase your branch onto `main` before requesting a merge;
-
-this avoids conflicts at merge time.
-
-All code must be written in English: files, folders, functions, variables, components, `props`,
-
-states, contexts, and CSS classes. Only user interfaces are written in French.
+All code is written in English: files, folders, functions, variables, components, `props`,
+states, contexts and CSS classes. Only what the users read is in French.
