@@ -3,7 +3,7 @@ import type { ChangeEvent, SubmitEvent } from 'react';
 import { Link, Redirect, useSearch } from 'wouter';
 import { ApiError } from '../api/client';
 import { violationsByField } from '../api/violations';
-import compassEmblem from '../assets/illustrations/compass-emblem.webp';
+import compassEmblem from '../assets/illustrations/emblem-compass.webp';
 import { nextPath } from '../auth/nextPath';
 import { register } from '../auth/register';
 import { signIn } from '../auth/session';
