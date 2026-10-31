@@ -192,8 +192,8 @@ written in English.
 A commit holds one change: one dependency, one configuration, one component, one test suite, or
 one feature. Not two.
 
-A merge request needs at least one approval, never from its author, and the reviewer changes from
-one merge request to the next. Rebase your branch onto `main` before asking for the merge.
+A merge request needs two approvals, as GitLab requires, never from its author, and the reviewers
+change from one merge request to the next. Rebase your branch onto `main` before asking for the merge.
 
 All code is written in English: files, folders, functions, variables, components, `props`,
 states, contexts and CSS classes. Only what the users read is in French.
