@@ -35,13 +35,18 @@ their profile.
   dropped when it expires or when the API refuses it, and the sign-in page then says the session
   has expired.
 - The pages after sign-in sit behind a guard that sends a signed-out visitor to `/login`, then back
-  to the page they asked for.
-- The app layout and its tab bar: « Chasses », « Mes chasses », « Profil » (with the sign-out button).
+  to the page they asked for. Each of them sets its own browser tab title.
+- The app layout and its tab bar: « Chasses », « Mes chasses », « Profil ». From tablets up, the
+  header shows the signed-in player: their initials and their number of seals, read once per
+  session from `GET /api/me`.
+- « Mes équipages », opened from the profile: the player's crews and their members, the join code
+  of each crew with a copy button, creating a crew, joining one with its 8-character code, and
+  leaving one after a confirmation. All of it goes through the API.
 - The installable app (PWA), updated automatically at the next visit after a deployment.
 
-The pages after sign-in only show their title for now: the hunts, the riddles, the leaderboard and
-the crews are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the API
-for the components being built.
+« Chasses » and « Mes chasses » only show their title for now: the hunts, the riddles and the
+leaderboard are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the
+API for the screens being built.
 
 | Route       | Page                                    | Signed in |
 | ----------- | --------------------------------------- | --------- |
@@ -50,7 +55,8 @@ for the components being built.
 | `/signup`   | sign-up                                 | no        |
 | `/hunts`    | published hunts (default after sign-in) | yes       |
 | `/my-hunts` | the player's hunts                      | yes       |
-| `/profile`  | profile and sign-out                    | yes       |
+| `/profile`  | profile, « Mes équipages » and sign-out | yes       |
+| `/crews`    | the player's crews                      | yes       |
 
 ## Technical Stack
 
