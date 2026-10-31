@@ -83,11 +83,13 @@ Node.js 24, npm and Git, plus a running `sae5-01-back` API (see its README:
 ```bash
 git clone https://github.com/catchoww/sae5-01-front.git
 cd sae5-01-front
-npm install
+npm ci
 npm run dev
 ```
 
-The app opens on http://localhost:5173. The back accepts requests from `localhost` on any port,
+`npm ci` installs exactly the versions of `package-lock.json`, so everyone builds with the same
+dependencies; `npm install` is only for adding or updating one. The app opens on
+http://localhost:5173. The back accepts requests from `localhost` on any port,
 so nothing else is needed when the API runs on its default address.
 
 ## Configuration
