@@ -153,8 +153,9 @@ The URL is written into the JavaScript at build time: pointing the front to anot
 rebuilding the image (`--build`).
 
 nginx serves every client route (`/hunts`, `/profile`...) with `index.html`, caches the hashed
-files in `/assets/` for a year, and never caches `index.html` nor the service worker, so a new
-deployment is picked up at once.
+files in `/assets/` for a year, and never caches `index.html`, the service worker nor the web
+manifest, so a new deployment is picked up at once. The manifest goes out as
+`application/manifest+json`, a type nginx does not know by default.
 
 ### Building without Compose
 
