@@ -377,14 +377,19 @@ export const attempts: Attempt[] = [
 /* -------------------------------------------------------------------------- */
 /* Leaderboard — "Le trésor du bâtiment M", 9 sur 11 terminé                   */
 
+/**
+ * The mockups show crew nicknames (Les Écumeurs, Quart de Nuit…), which the
+ * MCD does not have: players are shown as first name and last-name initial.
+ * The current player is 4th, just off the podium.
+ */
 const leaderboardPlayers: Player[] = [
-  { id: 101, firstName: 'Joueur', lastName: 'Un' /**nickname: 'Les Écumeurs'*/ },
-  { id: 102, firstName: 'Joueur', lastName: 'Deux' /*nickname: 'Bâtard Amure'*/ },
-  { id: 103, firstName: 'Joueur', lastName: 'Trois' /*nickname: 'La Vigie' },*/ },
-  { id: 104, firstName: 'Joueur', lastName: 'Quatre' /*nickname: 'Quart de Nuit'*/ },
-  { id: 105, firstName: 'Joueur', lastName: 'Cinq' /*nickname: 'Les Naufragés' */ },
-  { id: 106, firstName: 'Joueur', lastName: 'Six' /*nickname: 'Le Cap Horn'*/ },
-  { id: 107, firstName: 'Joueur', lastName: 'Sept' /*nickname: 'Les Gabiers'*/ },
+  { id: 101, firstName: 'Léa', lastName: 'Fournier' },
+  { id: 102, firstName: 'Hugo', lastName: 'Bernard' },
+  { id: 103, firstName: 'Inès', lastName: 'Moreau' },
+  currentPlayer,
+  { id: 105, firstName: 'Chloé', lastName: 'Lambert' },
+  { id: 106, firstName: 'Louis', lastName: 'Garnier' },
+  { id: 107, firstName: 'Manon', lastName: 'Petit' },
 ];
 
 export const leaderboardBatimentM: LeaderboardEntry[] = [
@@ -438,3 +443,7 @@ export const leaderboardBatimentM: LeaderboardEntry[] = [
     totalTimeSeconds: 2945,
   }, // 49:05
 ];
+
+export const leaderboardsByHunt: Record<number, LeaderboardEntry[]> = {
+  [batimentM.id]: leaderboardBatimentM,
+};
