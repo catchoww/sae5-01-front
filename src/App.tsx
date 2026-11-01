@@ -8,6 +8,7 @@ import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { HomePage } from './pages/HomePage';
 import { HuntDetailPage } from './pages/HuntDetailPage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 import { RequireAuth } from './auth/RequireAuth';
 
 function App() {
@@ -19,6 +20,11 @@ function App() {
       <Route>
         <RequireAuth>
           <Switch>
+            <Route path="/hunts/:id/leaderboard">
+              <AppLayout hideTabBarOnPhones>
+                <LeaderboardPage />
+              </AppLayout>
+            </Route>
             <Route path="/hunts/:id">
               <AppLayout hideTabBarOnPhones>
                 <HuntDetailPage />
