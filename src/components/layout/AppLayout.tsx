@@ -73,7 +73,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       <SoundToggle className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-4 z-10 md:hidden" />
 
-      <main className="flex flex-1 flex-col px-4 pt-11 pb-6 md:px-10 md:pt-7.5 lg:px-20 lg:pt-8.5">
+      <main className="flex-1 px-4 pt-11 pb-6 md:px-10 md:pt-7.5 lg:px-20 lg:pt-8.5">
         {children}
       </main>
 

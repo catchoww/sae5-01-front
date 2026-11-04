@@ -1,7 +1,5 @@
 import { Chip } from './Chip';
 import { Pips } from '../ui/Pips.tsx';
-import { BagIcon } from '../icons/BagIcon';
-import { StopwatchIcon } from '../icons/StopwatchIcon';
 
 type GameHeaderProps = {
   huntName: string;
@@ -12,6 +10,58 @@ type GameHeaderProps = {
   paused?: boolean;
   className?: string;
 };
+
+function BagIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 22 22"
+      fill="none"
+      aria-hidden="true"
+      className="text-burgundy"
+    >
+      <path
+        d="M7 8V6.5a4 4 0 0 1 8 0V8"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4 8.5h14l1.5 10a1 1 0 0 1-1 1.2h-15a1 1 0 0 1-1-1.2l1.5-10Z"
+        fill="currentColor"
+        stroke="var(--color-ink)"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="11" cy="14.5" r="1.4" fill="var(--color-gold)" />
+    </svg>
+  );
+}
+
+function StopwatchIcon({ running }: { running: boolean }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="text-ink"
+    >
+      <path d="M8 2h4M10 2v2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="10" cy="11.5" r="6.5" stroke="currentColor" strokeWidth="2" />
+      <path
+        d="M10 8.5v3l2 1.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={running ? 'origin-[10px_11.5px] animate-turn' : ''}
+      />
+    </svg>
+  );
+}
 
 export function GameHeader({
   huntName,
