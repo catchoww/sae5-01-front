@@ -31,7 +31,7 @@ export function TabBar() {
       style={inkFocusRing}
     >
       {tabs.map(({ href, label, Icon }) => {
-        const active = location === href;
+        const active = location === href || location.startsWith(`${href}/`);
         return (
           <Link
             key={href}
