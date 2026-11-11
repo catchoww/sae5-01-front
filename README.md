@@ -35,13 +35,18 @@ their profile.
   dropped when it expires or when the API refuses it, and the sign-in page then says the session
   has expired.
 - The pages after sign-in sit behind a guard that sends a signed-out visitor to `/login`, then back
-  to the page they asked for.
-- The app layout and its tab bar: « Chasses », « Mes chasses », « Profil » (with the sign-out button).
+  to the page they asked for. Each of them sets its own browser tab title.
+- The app layout and its tab bar: « Chasses », « Mes chasses », « Profil ». From tablets up, the
+  header shows the signed-in player: their initials and their number of seals, read once per
+  session from `GET /api/me`.
+- « Mes équipages », opened from the profile: the player's crews and their members, the join code
+  of each crew with a copy button, creating a crew, joining one with its 8-character code, and
+  leaving one after a confirmation. All of it goes through the API.
 - The installable app (PWA), updated automatically at the next visit after a deployment.
 
-The pages after sign-in only show their title for now: the hunts, the riddles, the leaderboard and
-the crews are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the API
-for the components being built.
+« Chasses » and « Mes chasses » only show their title for now: the hunts, the riddles and the
+leaderboard are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the
+API for the screens being built.
 
 | Route       | Page                                    | Signed in |
 | ----------- | --------------------------------------- | --------- |
@@ -50,7 +55,8 @@ for the components being built.
 | `/signup`   | sign-up                                 | no        |
 | `/hunts`    | published hunts (default after sign-in) | yes       |
 | `/my-hunts` | the player's hunts                      | yes       |
-| `/profile`  | profile and sign-out                    | yes       |
+| `/profile`  | profile, « Mes équipages » and sign-out | yes       |
+| `/crews`    | the player's crews                      | yes       |
 
 ## Technical Stack
 
@@ -77,11 +83,13 @@ Node.js 24, npm and Git, plus a running `sae5-01-back` API (see its README:
 ```bash
 git clone https://github.com/catchoww/sae5-01-front.git
 cd sae5-01-front
-npm install
+npm ci
 npm run dev
 ```
 
-The app opens on http://localhost:5173. The back accepts requests from `localhost` on any port,
+`npm ci` installs exactly the versions of `package-lock.json`, so everyone builds with the same
+dependencies; `npm install` is only for adding or updating one. The app opens on
+http://localhost:5173. The back accepts requests from `localhost` on any port,
 so nothing else is needed when the API runs on its default address.
 
 ## Configuration
@@ -145,8 +153,9 @@ The URL is written into the JavaScript at build time: pointing the front to anot
 rebuilding the image (`--build`).
 
 nginx serves every client route (`/hunts`, `/profile`...) with `index.html`, caches the hashed
-files in `/assets/` for a year, and never caches `index.html` nor the service worker, so a new
-deployment is picked up at once.
+files in `/assets/` for a year, and never caches `index.html`, the service worker nor the web
+manifest, so a new deployment is picked up at once. The manifest goes out as
+`application/manifest+json`, a type nginx does not know by default.
 
 ### Building without Compose
 
@@ -183,8 +192,8 @@ written in English.
 A commit holds one change: one dependency, one configuration, one component, one test suite, or
 one feature. Not two.
 
-A merge request needs at least one approval, never from its author, and the reviewer changes from
-one merge request to the next. Rebase your branch onto `main` before asking for the merge.
+A merge request needs two approvals, as GitLab requires, never from its author, and the reviewers
+change from one merge request to the next. Rebase your branch onto `main` before asking for the merge.
 
 All code is written in English: files, folders, functions, variables, components, `props`,
 states, contexts and CSS classes. Only what the users read is in French.
