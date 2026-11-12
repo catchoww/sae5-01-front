@@ -45,6 +45,8 @@
 
   --inset-shadow-podium: inset 0 -6px 0 rgb(0 0 0 / 0.35);
 
+  --text-shadow-ink: 3px 3px 0 #2c1a16;
+
   --animate-bob: bob 5s ease-in-out infinite;
 
   @keyframes bob {

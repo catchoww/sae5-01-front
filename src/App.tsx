@@ -1,4 +1,4 @@
-import { Redirect, Route, Switch } from 'wouter';
+import { Route, Switch } from 'wouter';
 import { AppLayout } from './components/layout/AppLayout';
 import { CrewsPage } from './pages/CrewsPage';
 import { HuntsPage } from './pages/HuntsPage';
@@ -9,7 +9,10 @@ import { SignUpPage } from './pages/SignUpPage';
 import { HomePage } from './pages/HomePage';
 import { HuntDetailPage } from './pages/HuntDetailPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { RequireAuth } from './auth/RequireAuth';
+
+const tabPaths = /^\/(hunts|my-hunts|profile|crews)$/;
 
 function App() {
   return (
@@ -20,27 +23,19 @@ function App() {
       <Route>
         <RequireAuth>
           <Switch>
-            <Route path="/hunts/:id/leaderboard">
-              <AppLayout hideTabBarOnPhones>
-                <LeaderboardPage />
-              </AppLayout>
-            </Route>
-            <Route path="/hunts/:id">
-              <AppLayout hideTabBarOnPhones>
-                <HuntDetailPage />
-              </AppLayout>
-            </Route>
-            <Route>
+            <Route path="/hunts/:id/leaderboard" component={LeaderboardPage} />
+            <Route path="/hunts/:id" component={HuntDetailPage} />
+            <Route path={tabPaths}>
               <AppLayout>
                 <Switch>
                   <Route path="/hunts" component={HuntsPage} />
                   <Route path="/my-hunts" component={MyHuntsPage} />
                   <Route path="/profile" component={ProfilePage} />
                   <Route path="/crews" component={CrewsPage} />
-                  <Redirect to="/hunts" replace />
                 </Switch>
               </AppLayout>
             </Route>
+            <Route component={NotFoundPage} />
           </Switch>
         </RequireAuth>
       </Route>
