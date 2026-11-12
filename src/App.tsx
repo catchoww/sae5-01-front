@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { HuntDetailPage } from './pages/HuntDetailPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ReadyPage } from './pages/ReadyPage';
 import { RequireAuth } from './auth/RequireAuth';
 
 const tabPaths = /^\/(hunts|my-hunts|profile|crews)$/;
@@ -24,6 +25,7 @@ function App() {
         <RequireAuth>
           <Switch>
             <Route path="/hunts/:id/leaderboard" component={LeaderboardPage} />
+            <Route path="/hunts/:id/ready" component={ReadyPage} />
             <Route path="/hunts/:id" component={HuntDetailPage} />
             <Route path={tabPaths}>
               <AppLayout>
