@@ -152,6 +152,13 @@ export function LeaderboardPage() {
   );
 }
 
+/** The API sends the top 10, then the player's own line when it is further down. */
+const TOP = 10;
+
+/** A "⋯" above a line out of the top 10, for the ranks the list skips. */
+const FAR_DOWN =
+  "relative mt-6 before:absolute before:inset-x-0 before:-top-8 before:text-center before:text-xl before:font-bold before:text-ink-soft before:content-['⋯']";
+
 /** The podium and the list below it, or the empty state when nobody finished. */
 function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
   if (lines.length === 0) {
@@ -182,7 +189,7 @@ function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
                 value={line.rank}
                 className={`flex items-center gap-4 rounded-field border-3 px-4 py-2.5 ${
                   line.mine ? 'border-sea bg-foam shadow-sticker shadow-sea' : 'border-ink bg-paper'
-                }`}
+                } ${line.rank > TOP ? FAR_DOWN : ''}`}
               >
                 <span className="w-7 shrink-0 font-display text-xl text-ink-soft">{line.rank}</span>
                 <span className="flex min-w-0 flex-1 items-center gap-2 font-bold">
