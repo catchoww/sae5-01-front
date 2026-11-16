@@ -1,41 +1,95 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'wouter';
+import { ApiError } from '../api/client';
+import { fetchHunt } from '../api/hunts';
 import { Chip } from '../components/game/Chip';
-import { Difficulty } from '../components/game/Difficulty';
 import { Seal } from '../components/game/Seal';
 import { HuntScene } from '../components/hunt/HuntScene';
+import { JoinHuntButton } from '../components/hunt/JoinHuntButton';
 import { FlagIcon } from '../components/icons/FlagIcon';
-import { MapIcon } from '../components/icons/MapIcon';
 import { MedalIcon } from '../components/icons/MedalIcon';
 import { AppLayout } from '../components/layout/AppLayout';
 import { BackLink } from '../components/layout/BackLink';
 import { Wave } from '../components/layout/Wave';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Notice } from '../components/ui/Notice';
 import { Tag } from '../components/ui/Tag';
-import { hunts } from '../data/sample';
 import { formatDuration, sealLetter } from '../lib/exports';
+import type { PublishedHunt } from '../types/exports';
 import { NotFoundPage } from './NotFoundPage';
 
-const difficultyLevels = { easy: 1, medium: 2, hard: 3 } as const;
+type HuntState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'not-found' }
+  | { status: 'ready'; hunt: PublishedHunt };
 
 /**
- * Presentation of a hunt before playing it. On phones the sea header holds
- * the chest and the « Classement » chip; from md: the chest sits on a sea
- * card and the actions close the screen. The page draws its own frame, so an
- * unknown id gets the full-screen not-found page instead.
+ * Presentation of a hunt before playing it, loaded from the API. On phones
+ * the sea header holds the chest and the « Classement » chip; from md: the
+ * chest sits on a sea card and the actions close the screen. The page draws
+ * its own frame, so a hunt the API does not serve gets the full-screen
+ * not-found page instead.
  *
  * @example
  * <Route path="/hunts/:id" component={HuntDetailPage} />
  */
 export function HuntDetailPage() {
   const { id } = useParams<'/hunts/:id'>();
-  const hunt = hunts.find((candidate) => candidate.id === Number(id));
+  const [state, setState] = useState<HuntState>({ status: 'loading' });
+  // Bumped by "Réessayer" to run the loading effect again.
+  const [attempt, setAttempt] = useState(0);
 
-  if (!hunt) {
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchHunt(Number(id), controller.signal).then(
+      (hunt) => setState({ status: 'ready', hunt }),
+      (error: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        if (error instanceof ApiError && error.status === 404) {
+          setState({ status: 'not-found' });
+        } else {
+          setState({ status: 'error' });
+        }
+      },
+    );
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  function retry() {
+    setState({ status: 'loading' });
+    setAttempt((current) => current + 1);
+  }
+
+  if (state.status === 'not-found') {
     return <NotFoundPage />;
   }
 
-  const readyHref = `/hunts/${hunt.id}/ready`;
+  if (state.status !== 'ready') {
+    return (
+      <AppLayout hideTabBarOnPhones>
+        <BackLink href="/hunts">Toutes les chasses</BackLink>
+        <section aria-busy={state.status === 'loading'} className="mt-6 md:max-w-xl">
+          {state.status === 'loading' && <p role="status">Chargement de la chasse…</p>}
+          {state.status === 'error' && (
+            <div className="flex flex-col gap-4">
+              <Notice variant="error" role="alert">
+                Impossible de charger cette chasse. Vérifie ta connexion et réessaie.
+              </Notice>
+              <Button variant="paper" onClick={retry} className="md:w-fit">
+                Réessayer
+              </Button>
+            </div>
+          )}
+        </section>
+      </AppLayout>
+    );
+  }
+
+  const { hunt } = state;
   const leaderboardHref = `/hunts/${hunt.id}/leaderboard`;
   const letter = sealLetter(hunt.name);
   const haltesCount = hunt.stats.riddlesCount;
@@ -80,13 +134,6 @@ export function HuntDetailPage() {
                   <FlagIcon className="size-3.5" />
                   {haltesCount} {haltesCount > 1 ? 'haltes' : 'halte'}
                 </Tag>
-                <Tag>
-                  <MapIcon className="size-3.5" />
-                  {hunt.area}
-                </Tag>
-                <Tag>
-                  <Difficulty level={difficultyLevels[hunt.difficulty]} />
-                </Tag>
               </div>
               <p className="font-riddle text-lg leading-snug italic">{hunt.description}</p>
             </div>
@@ -116,10 +163,8 @@ export function HuntDetailPage() {
               le chrono ne tourne que pendant une halte — tu souffles entre deux !
             </p>
 
-            <div className="mt-auto flex gap-3 pt-2">
-              <Button variant="primary" href={readyHref} className="flex-1">
-                Embarquer pour cette chasse !
-              </Button>
+            <div className="mt-auto flex items-end gap-3 pt-2">
+              <JoinHuntButton huntId={hunt.id} className="flex-1" />
               <Button variant="paper" href={leaderboardHref} className="hidden md:flex">
                 Classement
               </Button>
