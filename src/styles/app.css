@@ -69,6 +69,7 @@
 
   --animate-trail: trail 2.6s ease-in-out 0.8s both;
   --animate-mark: mark-in 0.4s ease-out 3.3s both, mark-pulse 2.2s ease-in-out 3.7s infinite;
+  --animate-pop-in: mark-in 0.6s ease-out both;
 
   @keyframes trail {
     from {
