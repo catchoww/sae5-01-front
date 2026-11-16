@@ -1,55 +1,109 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'wouter';
+import { ApiError } from '../api/client';
+import { fetchHunt } from '../api/hunts';
+import { fetchLeaderboard } from '../api/leaderboard';
 import crownEmblemImg from '../assets/illustrations/emblem-crown.webp';
 import { APP_NAME } from '../brand';
 import { Podium } from '../components/leaderboard/Podium';
+import { lineTime } from '../components/leaderboard/lineTime';
 import { AppLayout } from '../components/layout/AppLayout';
 import { BackLink } from '../components/layout/BackLink';
+import { Button } from '../components/ui/Button';
+import { Notice } from '../components/ui/Notice';
 import { Tag } from '../components/ui/Tag';
-import { currentPlayer, hunts, leaderboardsByHunt } from '../data/sample';
 import { formatDuration, shortName } from '../lib/exports';
+import type { LeaderboardPlayerLine, PublishedHunt } from '../types/exports';
 import { NotFoundPage } from './NotFoundPage';
 
+type LeaderboardState =
+  | { status: 'loading' }
+  | { status: 'not-found' }
+  | { status: 'error' }
+  | { status: 'ready'; hunt: PublishedHunt; lines: LeaderboardPlayerLine[] };
+
+function hasStatus(error: unknown, status: number): boolean {
+  return error instanceof ApiError && error.status === status;
+}
+
+/** Loads the hunt and its leaderboard together: the page needs the hunt's name. */
+async function loadLeaderboard(huntId: number, signal: AbortSignal): Promise<LeaderboardState> {
+  const [hunt, leaderboard] = await Promise.allSettled([
+    fetchHunt(huntId, signal),
+    fetchLeaderboard(huntId, signal),
+  ]);
+  if (hunt.status === 'rejected') {
+    return { status: hasStatus(hunt.reason, 404) ? 'not-found' : 'error' };
+  }
+  if (leaderboard.status === 'rejected') {
+    return { status: hasStatus(leaderboard.reason, 404) ? 'not-found' : 'error' };
+  }
+  // The crew lines are not shown yet: the players keep the ranks the API gave them.
+  const lines = leaderboard.value.lines.filter((line) => line.kind === 'player');
+  return { status: 'ready', hunt: hunt.value, lines };
+}
+
 /**
- * Time leaderboard of a hunt: the podium for the first three, then a list
- * where the player's own row stands out. When the player is 4th, a line says
- * how much time they missed the podium by. The page draws its own frame, so
- * an unknown id gets the full-screen not-found page instead.
+ * Time leaderboard of a hunt, from the API: the podium for the first three,
+ * then a list where the player's own row stands out, even below the top 10.
+ * When the player is 4th, a line says how much time they missed the podium
+ * by. The page draws its own frame, so an unknown id gets the full-screen
+ * not-found page instead.
  *
  * @example
  * <Route path="/hunts/:id/leaderboard" component={LeaderboardPage} />
  */
 export function LeaderboardPage() {
   const { id } = useParams<'/hunts/:id/leaderboard'>();
-  const hunt = hunts.find((candidate) => candidate.id === Number(id));
+  const huntId = /^\d+$/.test(id) ? Number(id) : null;
+  const [state, setState] = useState<LeaderboardState>({ status: 'loading' });
+  // Bumped by "Réessayer" to run the loading effect again.
+  const [attempt, setAttempt] = useState(0);
 
-  if (!hunt) {
+  useEffect(() => {
+    if (huntId === null) {
+      return;
+    }
+    const controller = new AbortController();
+    loadLeaderboard(huntId, controller.signal).then((next) => {
+      if (!controller.signal.aborted) {
+        setState(next);
+      }
+    });
+    return () => controller.abort();
+  }, [huntId, attempt]);
+
+  function retry() {
+    setState({ status: 'loading' });
+    setAttempt((current) => current + 1);
+  }
+
+  if (huntId === null || state.status === 'not-found') {
     return <NotFoundPage />;
   }
 
-  const entries = leaderboardsByHunt[hunt.id] ?? [];
-  const podium = entries.filter((entry) => entry.rank <= 3);
-  const others = entries.filter((entry) => entry.rank > 3);
-  const mine = entries.find((entry) => entry.player.id === currentPlayer.id);
-  const third = entries.find((entry) => entry.rank === 3);
-  const missedBy =
-    mine?.rank === 4 && third ? mine.totalTimeSeconds - third.totalTimeSeconds : null;
+  const hunt = state.status === 'ready' ? state.hunt : null;
 
   return (
     <AppLayout hideTabBarOnPhones>
       <div className="flex flex-col gap-8">
-        <title>{`Classement · ${hunt.name} · ${APP_NAME}`}</title>
+        <title>
+          {hunt ? `Classement · ${hunt.name} · ${APP_NAME}` : `Classement · ${APP_NAME}`}
+        </title>
 
         <div className="flex flex-wrap items-center gap-3 md:gap-x-4">
           <div className="md:basis-full">
-            <BackLink href={`/hunts/${hunt.id}`}>{hunt.name}</BackLink>
+            <BackLink href={`/hunts/${huntId}`}>{hunt?.name ?? 'La chasse'}</BackLink>
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
             <h1 className="font-display text-[28px] leading-tight text-burgundy md:text-4xl lg:text-5xl">
               Classement
             </h1>
-            <p className="truncate text-sm font-semibold text-ink-soft">
-              {hunt.name} · {hunt.stats.finishers} ont fini
-            </p>
+            {hunt && (
+              <p className="truncate text-sm font-semibold text-ink-soft">
+                {hunt.name} · {hunt.stats.finishers} ont fini
+              </p>
+            )}
           </div>
           <img
             src={crownEmblemImg}
@@ -61,52 +115,77 @@ export function LeaderboardPage() {
           />
         </div>
 
-        {entries.length === 0 ? (
-          <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
-            Personne n'a encore fini cette chasse.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
-            <Podium entries={podium} className="lg:w-1/2" />
+        <section aria-label="Classement" aria-busy={state.status === 'loading'}>
+          {state.status === 'loading' && <p role="status">Chargement du classement…</p>}
 
-            {others.length > 0 && (
-              <div className="flex flex-1 flex-col gap-4">
-                <ol start={4} className="flex flex-col gap-2.5">
-                  {others.map((entry) => {
-                    const isMine = entry.player.id === currentPlayer.id;
-                    return (
-                      <li
-                        key={entry.participationId}
-                        className={`flex items-center gap-4 rounded-field border-3 px-4 py-2.5 ${
-                          isMine
-                            ? 'border-sea bg-foam shadow-sticker shadow-sea'
-                            : 'border-ink bg-paper'
-                        }`}
-                      >
-                        <span className="w-5 font-display text-xl text-ink-soft">{entry.rank}</span>
-                        <span className="flex min-w-0 flex-1 items-center gap-2 font-bold">
-                          <span className="truncate">
-                            {shortName(entry.player.firstName, entry.player.lastName)}
-                          </span>
-                          {isMine && <Tag tone="sea">toi</Tag>}
-                        </span>
-                        <span className="font-bold tabular-nums">
-                          {formatDuration(entry.totalTimeSeconds)}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-                {missedBy !== null && (
-                  <p className="text-center font-hand text-xl text-sea">
-                    plus que {formatDuration(missedBy)} et tu montais sur le podium !
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+          {state.status === 'error' && (
+            <div className="flex flex-col gap-4 md:max-w-xl">
+              <Notice variant="error" role="alert">
+                Impossible de charger le classement. Vérifie ta connexion et réessaie.
+              </Notice>
+              <Button variant="paper" onClick={retry} className="md:w-fit">
+                Réessayer
+              </Button>
+            </div>
+          )}
+
+          {state.status === 'ready' && <Ranking lines={state.lines} />}
+        </section>
       </div>
     </AppLayout>
+  );
+}
+
+/** The podium and the list below it, or the empty state when nobody finished. */
+function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
+  if (lines.length === 0) {
+    return (
+      <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
+        Personne n'a encore fini cette chasse.
+      </p>
+    );
+  }
+
+  const podium = lines.filter((line) => line.rank <= 3);
+  const others = lines.filter((line) => line.rank > 3);
+  const mine = lines.find((line) => line.mine);
+  const myTime = mine?.rank === 4 ? mine.totalTimeSeconds : null;
+  const thirdTime = lines.find((line) => line.rank === 3)?.totalTimeSeconds ?? null;
+  const missedBy = myTime !== null && thirdTime !== null ? myTime - thirdTime : null;
+
+  return (
+    <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
+      <Podium entries={podium} className="lg:w-1/2" />
+
+      {others.length > 0 && (
+        <div className="flex flex-1 flex-col gap-4">
+          <ol className="flex flex-col gap-2.5">
+            {others.map((line) => (
+              <li
+                key={line.participationId}
+                value={line.rank}
+                className={`flex items-center gap-4 rounded-field border-3 px-4 py-2.5 ${
+                  line.mine ? 'border-sea bg-foam shadow-sticker shadow-sea' : 'border-ink bg-paper'
+                }`}
+              >
+                <span className="w-5 font-display text-xl text-ink-soft">{line.rank}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2 font-bold">
+                  <span className="truncate">
+                    {shortName(line.player.firstName, line.player.lastNameInitial)}
+                  </span>
+                  {line.mine && <Tag tone="sea">toi</Tag>}
+                </span>
+                <span className="font-bold tabular-nums">{lineTime(line.totalTimeSeconds)}</span>
+              </li>
+            ))}
+          </ol>
+          {missedBy !== null && (
+            <p className="text-center font-hand text-xl text-sea">
+              plus que {formatDuration(missedBy)} et tu montais sur le podium !
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

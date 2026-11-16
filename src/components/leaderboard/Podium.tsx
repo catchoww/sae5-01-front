@@ -1,6 +1,7 @@
-import { formatDuration, shortName } from '../../lib/exports';
-import type { LeaderboardEntry } from '../../types/exports';
+import { shortName } from '../../lib/exports';
+import type { LeaderboardPlayerLine } from '../../types/exports';
 import { Seal } from '../game/Seal';
+import { lineTime } from './lineTime';
 
 const places = {
   1: { order: 'order-2', step: 'h-31 md:h-58 lg:h-68', plaque: 'bg-gold', seal: 64 },
@@ -9,8 +10,8 @@ const places = {
 } as const;
 
 type PodiumProps = {
-  /** The first three of the leaderboard, in rank order. */
-  entries: LeaderboardEntry[];
+  /** The players ranked first to third, in rank order. */
+  entries: LeaderboardPlayerLine[];
   className?: string;
 };
 
@@ -28,7 +29,7 @@ export function Podium({ entries, className = '' }: PodiumProps) {
       <ol aria-label="Podium" className="flex items-end gap-2 md:gap-3">
         {entries.map((entry) => {
           const place = places[entry.rank as keyof typeof places];
-          const { firstName, lastName } = entry.player;
+          const { firstName, lastNameInitial } = entry.player;
           return (
             <li
               key={entry.participationId}
@@ -38,10 +39,10 @@ export function Podium({ entries, className = '' }: PodiumProps) {
                 <Seal size={place.seal} letter={firstName.charAt(0).toUpperCase()} />
               </span>
               <span className="mt-1 max-w-full truncate text-sm font-bold md:text-base">
-                {shortName(firstName, lastName)}
+                {shortName(firstName, lastNameInitial)}
               </span>
               <span className="mb-2 text-xs font-semibold text-ink-soft tabular-nums md:text-sm">
-                {formatDuration(entry.totalTimeSeconds)}
+                {lineTime(entry.totalTimeSeconds)}
               </span>
               <div
                 className={`grid w-full place-items-center rounded-t-tab border-3 border-b-0 border-ink surface-wood inset-shadow-podium ${place.step}`}
