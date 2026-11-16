@@ -5,13 +5,14 @@ export type ParticipationProgress = {
   stepCurrent: number;
   /** Riddles solved, which is also the number of objects in the bag. */
   solved: number;
-  /** Clock reading: from the start to the last halte unlocked. */
+  /** Clock reading: from the start to the last halte unlocked or solved. */
   elapsedSeconds: number;
 };
 
 /**
  * Where a player stands in a hunt, read from its riddle progress. The clock
- * stops at the last halte unlocked, which is the time the player sees on pause.
+ * stops at the last halte unlocked or solved, which is the time the player
+ * sees on pause.
  */
 export function participationProgress(
   participation: Participation,
@@ -22,7 +23,11 @@ export function participationProgress(
   const elapsedSeconds =
     steps.length === 0
       ? 0
-      : (Math.max(...steps.map((step) => Date.parse(step.unlockedAt))) -
+      : (Math.max(
+          ...steps
+            .flatMap((step) => [step.unlockedAt, step.solvedAt ?? step.unlockedAt])
+            .map(Date.parse),
+        ) -
           Date.parse(participation.startedAt)) /
         1000;
 
