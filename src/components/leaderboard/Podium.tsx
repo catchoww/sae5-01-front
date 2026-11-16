@@ -1,6 +1,7 @@
 import { shortName } from '../../lib/exports';
 import type { LeaderboardPlayerLine } from '../../types/exports';
 import { Seal } from '../game/Seal';
+import { Tag } from '../ui/Tag';
 import { lineTime } from './lineTime';
 
 const places = {
@@ -17,8 +18,9 @@ type PodiumProps = {
 
 /**
  * Three wooden steps, the 1st in the middle and highest, each topped by the
- * player's seal, name and time. The list stays in rank order for screen
- * readers; only the display puts the 2nd on the left.
+ * player's seal, name and time, with a "toi" tag on the player's own step.
+ * The list stays in rank order for screen readers; only the display puts the
+ * 2nd on the left.
  *
  * @example
  * <Podium entries={leaderboard.slice(0, 3)} />
@@ -41,9 +43,16 @@ export function Podium({ entries, className = '' }: PodiumProps) {
               <span className="mt-1 max-w-full truncate text-sm font-bold md:text-base">
                 {shortName(firstName, lastNameInitial)}
               </span>
-              <span className="mb-2 text-xs font-semibold text-ink-soft tabular-nums md:text-sm">
+              <span
+                className={`text-xs font-semibold text-ink-soft tabular-nums md:text-sm ${entry.mine ? 'mb-1' : 'mb-2'}`}
+              >
                 {lineTime(entry.totalTimeSeconds)}
               </span>
+              {entry.mine && (
+                <Tag tone="sea" className="mb-2">
+                  toi
+                </Tag>
+              )}
               <div
                 className={`grid w-full place-items-center rounded-t-tab border-3 border-b-0 border-ink surface-wood inset-shadow-podium ${place.step}`}
               >
