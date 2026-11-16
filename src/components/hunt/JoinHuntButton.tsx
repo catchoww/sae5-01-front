@@ -23,8 +23,8 @@ type JoinHuntButtonProps = {
 };
 
 /**
- * « Embarquer » on the hunt detail: joins the hunt alone, then opens its
- * ready screen. A refusal shows above the button.
+ * « Embarquer » on the hunt detail: joins the hunt alone, then opens « Mes
+ * chasses ». A refusal shows above the button.
  *
  * @example
  * <JoinHuntButton huntId={hunt.id} className="flex-1" />
@@ -33,7 +33,6 @@ export function JoinHuntButton({ huntId, className }: JoinHuntButtonProps) {
   const [, navigate] = useLocation();
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<JoinError | null>(null);
-  const readyHref = `/hunts/${huntId}/ready`;
 
   async function join() {
     if (joining) {
@@ -43,7 +42,8 @@ export function JoinHuntButton({ huntId, className }: JoinHuntButtonProps) {
     setError(null);
     try {
       await joinHunt(huntId);
-      navigate(readyHref);
+      // TODO: open /hunts/{id}/ready once that screen reads the participation from the API
+      navigate('/my-hunts');
     } catch (caught) {
       setError(joinError(caught));
       setJoining(false);
@@ -57,8 +57,8 @@ export function JoinHuntButton({ huntId, className }: JoinHuntButtonProps) {
           {error === 'joined' && (
             <>
               Tu participes déjà à cette chasse.{' '}
-              <Link href={readyHref} className="font-semibold underline underline-offset-2">
-                Voir ta partie
+              <Link href="/my-hunts" className="font-semibold underline underline-offset-2">
+                Voir Mes chasses
               </Link>
             </>
           )}
