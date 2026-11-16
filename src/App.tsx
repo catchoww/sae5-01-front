@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { HuntDetailPage } from './pages/HuntDetailPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PlayPage } from './pages/PlayPage';
 import { ReadyPage } from './pages/ReadyPage';
 import { ResultPage } from './pages/ResultPage';
 import { RequireAuth } from './auth/RequireAuth';
@@ -27,6 +28,7 @@ function App() {
           <Switch>
             <Route path="/hunts/:id/leaderboard" component={LeaderboardPage} />
             <Route path="/hunts/:id/ready" component={ReadyPage} />
+            <Route path="/hunts/:id/play" component={PlayPage} />
             <Route path="/hunts/:id/result" component={ResultPage} />
             <Route path="/hunts/:id" component={HuntDetailPage} />
             <Route path={tabPaths}>
