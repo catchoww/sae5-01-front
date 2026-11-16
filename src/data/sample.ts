@@ -121,6 +121,7 @@ const batimentMRiddle2: ChoiceRiddle = {
     { id: 'b', label: 'Rouge' },
     { id: 'c', label: 'Vert' },
   ],
+  multipleAnswers: false,
 };
 
 const batimentMRiddle3: QrCodeRiddle = {
@@ -176,7 +177,7 @@ const batimentMRiddle6: ChoiceRiddle = {
   huntId: batimentM.id,
   order: 6,
   type: 'choice',
-  question: 'Combien de fenêtres compte la façade sud ?',
+  question: 'Quels animaux sont sculptés sur la façade sud ?',
   penaltySeconds: 20,
   timeLimitSeconds: 90,
   placeName: 'Façade sud',
@@ -184,10 +185,12 @@ const batimentMRiddle6: ChoiceRiddle = {
   placeLatitude: 49.2598,
   placeLongitude: 4.0338,
   choices: [
-    { id: 'a', label: '12' },
-    { id: 'b', label: '18' },
-    { id: 'c', label: '24' },
+    { id: 'a', label: 'Un lion' },
+    { id: 'b', label: 'Un aigle' },
+    { id: 'c', label: 'Un dauphin' },
+    { id: 'd', label: 'Un cerf' },
   ],
+  multipleAnswers: true,
 };
 
 const batimentMRiddle7: FreeTextRiddle = {
@@ -250,6 +253,7 @@ const pasDeColbertRiddle1: ChoiceRiddle = {
     { id: 'b', label: '1665' },
     { id: 'c', label: '1670' },
   ],
+  multipleAnswers: false,
 };
 
 const releveVigieRiddle1: QrCodeRiddle = {
