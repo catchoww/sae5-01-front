@@ -93,7 +93,7 @@ export function ResultPage() {
               <p className="text-sm font-semibold text-ink-soft">sans malus</p>
             )}
           </div>
-          {result && (
+          {result?.rank !== undefined && (
             <p className="flex shrink-0 flex-col items-center rounded-field border-3 border-ink bg-gold px-3 py-1.5 leading-none">
               <span aria-hidden="true" className="font-display text-3xl">
                 {result.rank}
