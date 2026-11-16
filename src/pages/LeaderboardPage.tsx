@@ -106,7 +106,7 @@ export function LeaderboardPage() {
             </h1>
             {hunt && (
               <p className="truncate text-sm font-semibold text-ink-soft">
-                {hunt.name} · {hunt.stats.finishers} ont fini
+                {hunt.name} · {hunt.stats.finishers} {hunt.stats.finishers > 1 ? 'ont' : 'a'} fini
               </p>
             )}
           </div>
