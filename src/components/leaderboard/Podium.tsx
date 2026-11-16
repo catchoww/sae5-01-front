@@ -35,6 +35,7 @@ export function Podium({ entries, className = '' }: PodiumProps) {
           return (
             <li
               key={entry.participationId}
+              value={entry.rank}
               className={`flex min-w-0 flex-1 flex-col items-center ${place.order}`}
             >
               <span aria-hidden="true">
