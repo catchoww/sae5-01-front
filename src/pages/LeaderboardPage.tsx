@@ -184,7 +184,7 @@ function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
                   line.mine ? 'border-sea bg-foam shadow-sticker shadow-sea' : 'border-ink bg-paper'
                 }`}
               >
-                <span className="w-5 font-display text-xl text-ink-soft">{line.rank}</span>
+                <span className="w-7 shrink-0 font-display text-xl text-ink-soft">{line.rank}</span>
                 <span className="flex min-w-0 flex-1 items-center gap-2 font-bold">
                   <span className="truncate">
                     {shortName(line.player.firstName, line.player.lastNameInitial)}
