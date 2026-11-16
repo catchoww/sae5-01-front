@@ -20,6 +20,7 @@ type LeaderboardState =
   | { status: 'loading' }
   | { status: 'not-found' }
   | { status: 'error' }
+  | { status: 'not-joined'; hunt: PublishedHunt }
   | { status: 'ready'; hunt: PublishedHunt; lines: LeaderboardPlayerLine[] };
 
 function hasStatus(error: unknown, status: number): boolean {
@@ -36,6 +37,10 @@ async function loadLeaderboard(huntId: number, signal: AbortSignal): Promise<Lea
     return { status: hasStatus(hunt.reason, 404) ? 'not-found' : 'error' };
   }
   if (leaderboard.status === 'rejected') {
+    // 403: the leaderboard is for the players who joined the hunt.
+    if (hasStatus(leaderboard.reason, 403)) {
+      return { status: 'not-joined', hunt: hunt.value };
+    }
     return { status: hasStatus(leaderboard.reason, 404) ? 'not-found' : 'error' };
   }
   // The crew lines are not shown yet: the players keep the ranks the API gave them.
@@ -82,7 +87,7 @@ export function LeaderboardPage() {
     return <NotFoundPage />;
   }
 
-  const hunt = state.status === 'ready' ? state.hunt : null;
+  const hunt = state.status === 'ready' || state.status === 'not-joined' ? state.hunt : null;
 
   return (
     <AppLayout hideTabBarOnPhones>
@@ -125,6 +130,17 @@ export function LeaderboardPage() {
               </Notice>
               <Button variant="paper" onClick={retry} className="md:w-fit">
                 Réessayer
+              </Button>
+            </div>
+          )}
+
+          {state.status === 'not-joined' && (
+            <div className="flex flex-col gap-4 md:max-w-xl">
+              <Notice variant="info">
+                Rejoins cette chasse pour voir son classement : il est réservé à ses joueurs.
+              </Notice>
+              <Button variant="primary" href={`/hunts/${huntId}`} className="md:w-fit">
+                Voir la chasse
               </Button>
             </div>
           )}
