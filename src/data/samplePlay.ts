@@ -2,15 +2,23 @@ import type { FreeTextRiddle, Participation, Riddle, RiddleProgress } from '../t
 import { attempts, currentPlayer, finishResults, participations, riddleProgress } from './sample';
 
 /**
- * Answers of the sample free-text riddles, to play without the API. The real
- * API checks the answers itself and never sends them to the player.
+ * Answers of the sample riddles, to play without the API. The real API checks
+ * the answers itself and never sends them to the player. A choice answer is
+ * its sorted choice ids, a QR code answer the text of the code.
  */
 const expectedAnswers: Record<number, string> = {
   101: '1907',
+  102: 'a',
+  103: 'BATM-CAFETERIA-7Q2',
   104: '1748',
+  106: 'a,c',
   107: 'savoir',
   201: '944',
+  301: 'b',
+  401: 'VIGIE-MAT-4K9',
 };
+
+const EARTH_RADIUS_METERS = 6_371_000;
 
 function normalize(answer: string, riddle: FreeTextRiddle): string {
   let value = answer.trim().replace(/\s+/g, ' ');
@@ -21,6 +29,39 @@ function normalize(answer: string, riddle: FreeTextRiddle): string {
     value = value.normalize('NFD').replace(/\p{Diacritic}/gu, '');
   }
   return value;
+}
+
+function distanceInMeters(
+  latitude1: number,
+  longitude1: number,
+  latitude2: number,
+  longitude2: number,
+): number {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const a =
+    Math.sin(toRadians(latitude2 - latitude1) / 2) ** 2 +
+    Math.cos(toRadians(latitude1)) *
+      Math.cos(toRadians(latitude2)) *
+      Math.sin(toRadians(longitude2 - longitude1) / 2) ** 2;
+  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(a));
+}
+
+function isCorrect(riddle: Riddle, answer: string): boolean {
+  const expected = expectedAnswers[riddle.id];
+  switch (riddle.type) {
+    case 'free_text':
+      return expected !== undefined && normalize(answer, riddle) === normalize(expected, riddle);
+    case 'choice':
+    case 'qr_code':
+      return answer === expected;
+    case 'geo': {
+      const [latitude, longitude] = answer.split(',').map(Number);
+      return (
+        distanceInMeters(latitude, longitude, riddle.latitude, riddle.longitude) <=
+        riddle.radiusMeter
+      );
+    }
+  }
 }
 
 function nextId(items: { id: number }[]): number {
@@ -82,18 +123,16 @@ export function startSampleHalte(huntId: number, riddle: Riddle): SampleHalte {
 /**
  * Checks an answer against the sample and records the attempt. A wrong one
  * adds the riddle's penalty; a right one solves the halte, and the last one
- * finishes the hunt.
+ * finishes the hunt. A position answer is "latitude,longitude".
  */
 export function submitSampleAnswer(
   { participation, progress }: SampleHalte,
-  riddle: FreeTextRiddle,
+  riddle: Riddle,
   answer: string,
   spentSeconds: number,
   isLast: boolean,
 ): boolean {
-  const expected = expectedAnswers[riddle.id];
-  const correct =
-    expected !== undefined && normalize(answer, riddle) === normalize(expected, riddle);
+  const correct = isCorrect(riddle, answer);
 
   attempts.push({
     id: nextId(attempts),

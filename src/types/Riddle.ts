@@ -37,6 +37,8 @@ export interface ChoiceRiddle extends BaseRiddle {
   type: 'choice';
   // proposed choices
   choices: RiddleChoice[];
+  /** More than one choice is correct, so the player can tick several. */
+  multipleAnswers: boolean;
   // Correct choice is hidden because checked server side, not client
 }
 

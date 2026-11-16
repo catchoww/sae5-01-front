@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
 import { Redirect, useLocation, useParams } from 'wouter';
 import { APP_NAME } from '../brand';
 import { GameHeader } from '../components/game/GameHeader';
-import { Button } from '../components/ui/Button';
+import { ChoiceAnswer } from '../components/riddle/ChoiceAnswer';
+import { FreeTextAnswer } from '../components/riddle/FreeTextAnswer';
+import { GeoAnswer } from '../components/riddle/GeoAnswer';
+import { QrCodeAnswer } from '../components/riddle/QrCodeAnswer';
+import { WrongAnswers } from '../components/riddle/WrongAnswers';
 import { attempts, hunts, participations, riddleProgress, riddlesByHunt } from '../data/sample';
 import { startSampleHalte, submitSampleAnswer } from '../data/samplePlay';
 import { formatDuration, participationProgress, toRoman } from '../lib/exports';
@@ -18,9 +21,9 @@ const typeLabels: Record<RiddleType, string> = {
 };
 
 /**
- * The halte being played: its riddle, the answer field and the wrong answers
- * piled up with their penalty. The next halte is never named nor placed.
- * Only free-text riddles can be answered here for now.
+ * The halte being played: its riddle, the way to answer it for its type and
+ * the wrong answers piled up with their penalty. The next halte is never
+ * named nor placed.
  *
  * @example
  * <Route path="/hunts/:id/play" component={PlayPage} />
@@ -37,7 +40,6 @@ export function PlayPage() {
   const [halte] = useState(() => (hunt && riddle ? startSampleHalte(hunt.id, riddle) : null));
   const [openedAt] = useState(() => Date.now());
   const [now, setNow] = useState(openedAt);
-  const [answer, setAnswer] = useState('');
   const [wrongAnswers, setWrongAnswers] = useState<Attempt[]>(() =>
     attempts.filter(
       (attempt) => attempt.riddleProgressId === halte?.progress.id && !attempt.correct,
@@ -62,10 +64,9 @@ export function PlayPage() {
   const elapsedSeconds =
     participationProgress(halte.participation, riddleProgress).elapsedSeconds + spentSeconds;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!halte || riddle?.type !== 'free_text' || answer.trim() === '') {
-      return;
+  function submit(answer: string): boolean {
+    if (!halte || !riddle) {
+      return false;
     }
     const correct = submitSampleAnswer(
       halte,
@@ -76,14 +77,14 @@ export function PlayPage() {
     );
     if (correct) {
       navigate(`/hunts/${hunt?.id}/${isLast ? 'result' : 'ready'}`);
-      return;
+    } else {
+      setWrongAnswers(
+        attempts.filter(
+          (attempt) => attempt.riddleProgressId === halte.progress.id && !attempt.correct,
+        ),
+      );
     }
-    setWrongAnswers(
-      attempts.filter(
-        (attempt) => attempt.riddleProgressId === halte.progress.id && !attempt.correct,
-      ),
-    );
-    setAnswer('');
+    return correct;
   }
 
   return (
@@ -116,40 +117,12 @@ export function PlayPage() {
         </div>
         <p className="mt-2 font-riddle text-lg leading-snug italic">{riddle.question}</p>
 
-        {riddle.type === 'free_text' ? (
-          <form onSubmit={handleSubmit} className="mt-4 flex gap-3">
-            <input
-              aria-label="Ta réponse"
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              autoComplete="off"
-              className="min-h-13 min-w-0 flex-1 rounded-field border-3 border-ink bg-paper px-3.5 py-3 text-lg font-medium"
-            />
-            <Button variant="primary" type="submit" className="shrink-0">
-              Valider !
-            </Button>
-          </form>
-        ) : (
-          <p className="mt-4 text-sm text-ink-soft">Ce type de halte ne se joue pas encore ici.</p>
-        )}
+        {riddle.type === 'free_text' && <FreeTextAnswer onAnswer={submit} />}
+        {riddle.type === 'choice' && <ChoiceAnswer riddle={riddle} onAnswer={submit} />}
+        {riddle.type === 'qr_code' && <QrCodeAnswer onAnswer={submit} />}
+        {riddle.type === 'geo' && <GeoAnswer riddle={riddle} onAnswer={submit} />}
 
-        <div aria-live="polite">
-          {wrongAnswers.length > 0 && (
-            <ol className="mt-3 flex flex-col gap-0.5 border-l-2 border-ink/25 pl-3 text-sm">
-              {wrongAnswers.map((attempt) => (
-                <li key={attempt.id}>
-                  <span className="sr-only">Réponse refusée : </span>
-                  <s className="text-ink-faint decoration-vermilion decoration-2">
-                    {attempt.submittedAnswer}
-                  </s>{' '}
-                  <span className="font-bold text-burgundy">
-                    +{formatDuration(riddle.penaltySeconds)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+        <WrongAnswers riddle={riddle} attempts={wrongAnswers} />
       </section>
     </main>
   );
