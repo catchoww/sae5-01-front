@@ -316,6 +316,15 @@ export const participations: Participation[] = [
   participationColbert,
 ];
 
+/**
+ * Place among the finishers and time penalties of each finished
+ * participation. Not in the API yet.
+ */
+export const finishResults: Record<number, { rank: number; penaltySeconds: number }> = {
+  [participationSecretsBU.id]: { rank: 9, penaltySeconds: 180 },
+  [participationColbert.id]: { rank: 10, penaltySeconds: 60 },
+};
+
 /* -------------------------------------------------------------------------- */
 /* Progress — 4 first halts resolved on "Le trésor du bâtiment M"    */
 /* -------------------------------------------------------------------------- */
