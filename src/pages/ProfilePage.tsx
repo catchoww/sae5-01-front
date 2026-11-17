@@ -190,10 +190,12 @@ export function ProfilePage() {
           {stats.map(({ value, label }) => (
             <li key={label} className="flex-1">
               <Card flat className="flex flex-col items-center px-1 py-2 text-center md:py-2.5">
-                <span className="font-display text-[22px] leading-tight text-burgundy md:text-[26px]">
+                <span className="font-display text-[22px] leading-none text-burgundy md:text-[26px]">
                   {value}
                 </span>
-                <span className="text-[13px] font-bold text-ink-soft md:text-sm">{label}</span>
+                <span className="text-[13px] leading-tight font-bold text-ink-soft md:text-sm">
+                  {label}
+                </span>
               </Card>
             </li>
           ))}
@@ -202,7 +204,7 @@ export function ProfilePage() {
 
       <section
         aria-labelledby="seals-title"
-        className="mt-6 px-4 md:mt-8 md:px-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0"
+        className="mt-5 px-4 md:mt-8 md:px-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0"
       >
         <div className="flex items-center gap-3">
           <h2 id="seals-title" className="text-label text-ink-soft uppercase">
@@ -220,7 +222,7 @@ export function ProfilePage() {
           </Notice>
         )}
         <Card className="mt-3 p-4 md:p-6">
-          <ul className="grid grid-cols-4 gap-y-3 md:gap-y-6">
+          <ul className="grid grid-cols-4 gap-y-3 md:gap-y-4 lg:gap-y-6">
             {finished.map((participation) => (
               <li key={participation.id} className="flex flex-col items-center gap-1.5">
                 <Seal
@@ -243,7 +245,7 @@ export function ProfilePage() {
           </ul>
         </Card>
         {/* Under the seals from lg: up; on smaller screens it closes the page instead. */}
-        <p className="mt-5 hidden font-hand text-xl text-sea lg:block">{designerHint}</p>
+        <p className="mt-8 hidden font-hand text-xl text-sea lg:block">{designerHint}</p>
       </section>
 
       <div className="mt-6 flex flex-col gap-3 px-4 md:mt-8 md:px-0 lg:col-start-1 lg:row-start-2 lg:mt-0">
