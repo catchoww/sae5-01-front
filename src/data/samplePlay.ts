@@ -82,9 +82,22 @@ function joinSampleHunt(huntId: number): Participation {
     startedAt: new Date().toISOString(),
     finishedAt: null,
     totalTimeSeconds: null,
+    crew: null,
   };
   participations.push(participation);
   return participation;
+}
+
+/**
+ * Abandons the sample participation of a hunt, as
+ * POST /participations/{id}/abandon will: final, none of its times count.
+ */
+export function abandonSampleHunt(huntId: number): Promise<void> {
+  const participation = participations.find((candidate) => candidate.huntId === huntId);
+  if (participation) {
+    participation.status = 'abandoned';
+  }
+  return Promise.resolve();
 }
 
 /**
