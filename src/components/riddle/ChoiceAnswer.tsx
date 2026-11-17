@@ -2,44 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ChoiceRiddle } from '../../types/exports';
 import { Button } from '../ui/Button';
-
-type ChoiceMarkProps = {
-  multiple: boolean;
-  checked: boolean;
-};
-
-function ChoiceMark({ multiple, checked }: ChoiceMarkProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0">
-      {multiple ? (
-        <rect
-          x="1.5"
-          y="1.5"
-          width="21"
-          height="21"
-          rx="5"
-          className="fill-paper stroke-ink"
-          strokeWidth={3}
-        />
-      ) : (
-        <circle cx="12" cy="12" r="10.5" className="fill-paper stroke-ink" strokeWidth={3} />
-      )}
-      {checked &&
-        (multiple ? (
-          <path
-            d="M7 12.5l3.2 3.2L17 8.8"
-            fill="none"
-            className="stroke-ink"
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ) : (
-          <circle cx="12" cy="12" r="5" className="fill-ink" />
-        ))}
-    </svg>
-  );
-}
+import { ChoiceSticker } from '../ui/ChoiceSticker';
 
 type ChoiceAnswerProps = {
   riddle: ChoiceRiddle;
@@ -84,29 +47,18 @@ export function ChoiceAnswer({ riddle, onAnswer }: ChoiceAnswerProps) {
         <legend className="mb-2 text-sm font-semibold text-ink-soft">
           {multiple ? 'Plusieurs réponses possibles' : 'Une seule réponse'}
         </legend>
-        {riddle.choices.map((choice) => {
-          const checked = ticked.includes(choice.id);
-          return (
-            <label
-              key={choice.id}
-              className={[
-                'flex min-h-12 cursor-pointer items-center gap-3 rounded-field border-3 border-ink px-3.5 py-2 text-lg font-semibold shadow-sticker-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-sticker-xs has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink',
-                checked ? 'bg-gold' : 'bg-paper',
-              ].join(' ')}
-            >
-              <input
-                type={multiple ? 'checkbox' : 'radio'}
-                name={`riddle-${riddle.id}`}
-                value={choice.id}
-                checked={checked}
-                onChange={() => toggle(choice.id)}
-                className="sr-only"
-              />
-              <ChoiceMark multiple={multiple} checked={checked} />
-              {choice.label}
-            </label>
-          );
-        })}
+        {riddle.choices.map((choice) => (
+          <ChoiceSticker
+            key={choice.id}
+            type={multiple ? 'checkbox' : 'radio'}
+            name={`riddle-${riddle.id}`}
+            value={choice.id}
+            checked={ticked.includes(choice.id)}
+            onChange={() => toggle(choice.id)}
+          >
+            {choice.label}
+          </ChoiceSticker>
+        ))}
       </fieldset>
       <Button variant="primary" type="submit" aria-disabled={ticked.length === 0}>
         Valider !
