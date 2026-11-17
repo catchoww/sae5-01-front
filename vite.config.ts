@@ -41,7 +41,8 @@ export default defineConfig(({ mode }) => {
             '**/*.{svg,png,webp,jpg,jpeg}',
             '**/*-latin-*.woff2',
           ],
-          globIgnores: ['**/*-latin-ext-*'],
+          // The real map needs the network for its tiles: its library is not worth 1 MB of install.
+          globIgnores: ['**/*-latin-ext-*', '**/maplibre-gl-*'],
         },
       }),
     ],
