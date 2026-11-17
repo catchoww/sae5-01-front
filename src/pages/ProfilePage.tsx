@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { fetchLeaderboard } from '../api/hunts';
 import { fetchMyParticipations } from '../api/participations';
@@ -142,10 +143,16 @@ export function ProfilePage() {
     }
   }
 
-  let rankLabel = '—';
+  let rankLabel: ReactNode = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">aucun</span>
+    </>
+  );
   if (bestRank !== null) {
     rankLabel = bestRank === 1 ? '1er' : `${bestRank}e`;
   }
+  const emptySlots = slots - finished.length;
 
   const stats = [
     { value: haltes, label: 'haltes' },
@@ -168,7 +175,10 @@ export function ProfilePage() {
         className="md:overflow-hidden md:rounded-card md:border-3 md:border-ink md:bg-cream md:shadow-sticker"
       >
         <header className="relative flex items-center gap-3.5 surface-sea px-4 pt-[calc(env(safe-area-inset-top)+3rem)] pr-16 pb-12 md:gap-5 md:px-6 md:pt-8 md:pb-13">
-          <span className="grid size-18.5 shrink-0 place-items-center rounded-full border-3 border-ink bg-gold font-display text-3xl shadow-sticker md:size-23 md:text-4xl">
+          <span
+            aria-hidden="true"
+            className="grid size-18.5 shrink-0 place-items-center rounded-full border-3 border-ink bg-gold font-display text-3xl shadow-sticker md:size-23 md:text-4xl"
+          >
             {profile && initials(profile.firstName, profile.lastName)}
             {profileState.status === 'error' && <UserIcon className="size-9" />}
           </span>
@@ -234,15 +244,21 @@ export function ProfilePage() {
                 </span>
               </li>
             ))}
-            {Array.from({ length: slots - finished.length }, (_, index) => (
-              <li key={index} className="flex flex-col items-center gap-1.5">
+            {Array.from({ length: emptySlots }, (_, index) => (
+              <li key={index} aria-hidden="true" className="flex flex-col items-center gap-1.5">
                 <Seal size={isTablet ? 68 : 46} empty className="m-1.25 md:m-2" />
-                <span className="sr-only text-center text-[15px] font-semibold text-ink-faint md:not-sr-only">
+                <span className="hidden text-center text-[15px] font-semibold text-ink-faint md:block">
                   à gagner
                 </span>
               </li>
             ))}
           </ul>
+          {/* Read once, instead of "à gagner" on every empty slot. */}
+          {emptySlots > 0 && (
+            <p className="sr-only">
+              {emptySlots > 1 ? `${emptySlots} emplacements à gagner` : '1 emplacement à gagner'}
+            </p>
+          )}
         </Card>
         {/* Under the seals from lg: up; on smaller screens it closes the page instead. */}
         <p className="mt-8 hidden font-hand text-xl text-sea lg:block">{designerHint}</p>
