@@ -4,6 +4,7 @@ import { useProfile } from '../auth/useProfile';
 import { APP_NAME } from '../brand';
 import { WonObject } from '../components/game/Bag';
 import { Chip } from '../components/game/Chip';
+import { Difficulty } from '../components/game/Difficulty';
 import { PageTitle } from '../components/game/PageTitle';
 import { SegmentedProgress } from '../components/game/SegmentedProgress';
 import { BackIcon } from '../components/icons/BackIcon';
@@ -11,6 +12,12 @@ import { Button } from '../components/ui/Button';
 import { hunts, participations, riddleProgress } from '../data/sample';
 import { formatDuration, participationProgress } from '../lib/exports';
 import type { HuntWithDisplay, Participation } from '../types/exports';
+
+const difficultyLevel = { easy: 1, medium: 2, hard: 3 } as const;
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? 's' : ''}`;
+}
 
 function Emblem({ src, className }: { src: string; className: string }) {
   return (
@@ -116,7 +123,44 @@ function ResumeCard({ hunt, participation }: ResumeCardProps) {
 }
 
 /**
- * First tab: the hunt to resume. Sample data until the screen loads its hunts from the API.
+ * An open hunt: a row on phones and tablets, a card of the grid from lg: up.
+ */
+function OpenHuntCard({ hunt }: { hunt: HuntWithDisplay }) {
+  const level = difficultyLevel[hunt.difficulty];
+  const details = `${plural(hunt.stats.riddlesCount, 'halte')} · ${hunt.area} · ${plural(hunt.stats.players, 'joueur')}`;
+
+  return (
+    <Link
+      href={`/hunts/${hunt.id}`}
+      className="flex h-full items-center gap-3 rounded-card border-3 border-ink bg-paper px-3.5 py-3 shadow-sticker md:gap-4 md:px-4 md:py-3.5 lg:flex-col lg:items-stretch lg:p-5"
+    >
+      <span className="flex shrink-0 items-start justify-between">
+        <Emblem src={hunt.emblem} className="size-12 md:size-14 lg:size-16" />
+        <span className="hidden lg:block">
+          <Difficulty level={level} />
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="font-display text-[17px] leading-tight md:text-lg lg:text-xl">
+          {hunt.name}
+        </span>
+        <span className="text-xs text-ink-soft md:text-sm">{details}</span>
+        <span className="mt-2 hidden items-center gap-1 text-sm font-bold text-vermilion lg:flex">
+          Voir la chasse
+          <BackIcon className="size-4 rotate-180" />
+        </span>
+      </span>
+      <span className="shrink-0 lg:hidden">
+        <Difficulty level={level} />
+      </span>
+      <BackIcon className="hidden size-6 shrink-0 rotate-180 md:block lg:hidden" />
+    </Link>
+  );
+}
+
+/**
+ * First tab: the hunt to resume, then the open hunts. Sample data until the
+ * screen loads them from the API.
  *
  * @example
  * <Route path="/hunts" component={HuntsPage} />
@@ -126,6 +170,9 @@ export function HuntsPage() {
     (participation) => participation.status === 'in_progress' || participation.status === 'paused',
   );
   const resumedHunt = inProgress && hunts.find((hunt) => hunt.id === inProgress.huntId);
+  const openHunts = hunts.filter(
+    (hunt) => hunt.status === 'published' && hunt.id !== resumedHunt?.id,
+  );
 
   return (
     <div className="flex flex-1 flex-col">
@@ -141,6 +188,24 @@ export function HuntsPage() {
           <ResumeCard hunt={resumedHunt} participation={inProgress} />
         </section>
       )}
+
+      <section className="mt-8 flex flex-col gap-3">
+        <h2 className="text-label text-ink-soft uppercase">À découvrir</h2>
+        {openHunts.length > 0 ? (
+          <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
+            {openHunts.map((hunt) => (
+              <li key={hunt.id}>
+                <OpenHuntCard hunt={hunt} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
+            Pas une voile à l'horizon : aucune chasse n'est ouverte pour l'instant. Reviens bientôt,
+            d'autres cartes sont en train de se dessiner.
+          </p>
+        )}
+      </section>
     </div>
   );
 }
