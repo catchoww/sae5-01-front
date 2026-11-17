@@ -1,23 +1,23 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
+import { fetchHunts } from '../api/hunts';
+import { fetchMyParticipations } from '../api/participations';
 import sealImg from '../assets/illustrations/seal.webp';
 import shipImg from '../assets/illustrations/ship.webp';
 import { useProfile } from '../auth/useProfile';
 import { APP_NAME } from '../brand';
 import { WonObject } from '../components/game/Bag';
 import { Chip } from '../components/game/Chip';
-import { Difficulty } from '../components/game/Difficulty';
 import { PageTitle } from '../components/game/PageTitle';
 import { SegmentedProgress } from '../components/game/SegmentedProgress';
 import { BackIcon } from '../components/icons/BackIcon';
 import { Shore } from '../components/layout/Shore';
 import { Button } from '../components/ui/Button';
-import { hunts, participations, riddleProgress } from '../data/sample';
-import { formatDuration, participationProgress } from '../lib/exports';
-import type { HuntWithDisplay, Participation } from '../types/exports';
+import { Notice } from '../components/ui/Notice';
+import { formatDuration, huntEmblem } from '../lib/exports';
+import type { MyParticipation, PublishedHunt } from '../types/exports';
 
 const caveatLine = 'choisis, et file !';
-
-const difficultyLevel = { easy: 1, medium: 2, hard: 3 } as const;
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count > 1 ? 's' : ''}`;
@@ -68,23 +68,28 @@ function SealCounter() {
 }
 
 type ResumeCardProps = {
-  hunt: HuntWithDisplay;
-  participation: Participation;
+  participation: MyParticipation;
 };
 
 /**
  * The hunt in progress. On phones the whole card leads to the ready screen;
  * from md: a « Reprendre » button does, and from lg: the objects won show too.
  */
-function ResumeCard({ hunt, participation }: ResumeCardProps) {
-  const { stepCurrent, solved, elapsedSeconds } = participationProgress(
-    participation,
-    riddleProgress,
-  );
-  const total = hunt.stats.riddlesCount;
+function ResumeCard({ participation }: ResumeCardProps) {
+  const {
+    treasureHunt: hunt,
+    currentRiddleNumber: stepCurrent,
+    totalRiddles: total,
+  } = participation;
+  // The halte unlocked last may still be running: only the ones before it are surely solved.
+  const solved = Math.max(stepCurrent - 1, 0);
   const paused = participation.status === 'paused' ? ' · en pause' : '';
-  const summary = `Halte ${stepCurrent} sur ${total} · ${formatDuration(elapsedSeconds)}${paused}`;
+  const summary =
+    stepCurrent > 0
+      ? `Halte ${stepCurrent} sur ${total} · ${formatDuration(participation.elapsedSeconds)}${paused}`
+      : `${plural(total, 'halte')} · pas encore commencée`;
   const href = `/hunts/${hunt.id}/ready`;
+  const emblem = huntEmblem(hunt.id);
 
   return (
     <>
@@ -93,7 +98,7 @@ function ResumeCard({ hunt, participation }: ResumeCardProps) {
         className="flex flex-col gap-3.5 rounded-card border-3 border-ink bg-gold p-3.5 shadow-sticker md:hidden"
       >
         <span className="flex items-center gap-3">
-          <Emblem src={hunt.emblem} className="size-12" />
+          <Emblem src={emblem} className="size-12" />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="font-display text-lg leading-tight">{hunt.name}</span>
             <span className="text-[13px] font-semibold">{summary}</span>
@@ -104,7 +109,7 @@ function ResumeCard({ hunt, participation }: ResumeCardProps) {
       </Link>
 
       <article className="hidden items-center gap-5 rounded-card border-3 border-ink bg-gold px-5 py-4 shadow-sticker md:flex">
-        <Emblem src={hunt.emblem} className="size-16" />
+        <Emblem src={emblem} className="size-16" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3 className="font-display text-2xl leading-tight">{hunt.name}</h3>
           <p className="text-sm font-semibold">{summary}</p>
@@ -128,22 +133,17 @@ function ResumeCard({ hunt, participation }: ResumeCardProps) {
 
 /**
  * An open hunt: a row on phones and tablets, a card of the grid from lg: up.
+ * The API does not send the area nor the difficulty yet, so they stay out.
  */
-function OpenHuntCard({ hunt }: { hunt: HuntWithDisplay }) {
-  const level = difficultyLevel[hunt.difficulty];
-  const details = `${plural(hunt.stats.riddlesCount, 'halte')} · ${hunt.area} · ${plural(hunt.stats.players, 'joueur')}`;
+function OpenHuntCard({ hunt }: { hunt: PublishedHunt }) {
+  const details = `${plural(hunt.stats.riddlesCount, 'halte')} · ${plural(hunt.stats.players, 'joueur')}`;
 
   return (
     <Link
       href={`/hunts/${hunt.id}`}
       className="flex h-full items-center gap-3 rounded-card border-3 border-ink bg-paper px-3.5 py-3 shadow-sticker md:gap-4 md:px-4 md:py-3.5 lg:flex-col lg:items-stretch lg:p-5"
     >
-      <span className="flex shrink-0 items-start justify-between">
-        <Emblem src={hunt.emblem} className="size-12 md:size-14 lg:size-16" />
-        <span className="hidden lg:block">
-          <Difficulty level={level} />
-        </span>
-      </span>
+      <Emblem src={huntEmblem(hunt.id)} className="size-12 md:size-14 lg:size-16" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-display text-[17px] leading-tight md:text-lg lg:text-xl">
           {hunt.name}
@@ -154,29 +154,61 @@ function OpenHuntCard({ hunt }: { hunt: HuntWithDisplay }) {
           <BackIcon className="size-4 rotate-180" />
         </span>
       </span>
-      <span className="shrink-0 lg:hidden">
-        <Difficulty level={level} />
-      </span>
       <BackIcon className="hidden size-6 shrink-0 rotate-180 md:block lg:hidden" />
     </Link>
   );
 }
 
+type HuntsState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; hunts: PublishedHunt[]; inProgress: MyParticipation | null };
+
+/** Loads the open hunts and the player's participations together. */
+async function loadHunts(signal: AbortSignal): Promise<HuntsState> {
+  const [hunts, participations] = await Promise.allSettled([
+    fetchHunts(signal),
+    fetchMyParticipations(signal),
+  ]);
+  if (hunts.status === 'rejected') {
+    return { status: 'error' };
+  }
+  // Without the participations the list still shows, only « Tu reprends où ? » is missing.
+  const inProgress =
+    participations.status === 'fulfilled'
+      ? (participations.value.find(
+          (participation) =>
+            participation.status === 'in_progress' || participation.status === 'paused',
+        ) ?? null)
+      : null;
+  return { status: 'ready', hunts: hunts.value, inProgress };
+}
+
 /**
- * First tab: the hunt to resume, then the open hunts. Sample data until the
- * screen loads them from the API.
+ * First tab, from the API: the hunt to resume, then the open hunts.
  *
  * @example
  * <Route path="/hunts" component={HuntsPage} />
  */
 export function HuntsPage() {
-  const inProgress = participations.find(
-    (participation) => participation.status === 'in_progress' || participation.status === 'paused',
-  );
-  const resumedHunt = inProgress && hunts.find((hunt) => hunt.id === inProgress.huntId);
-  const openHunts = hunts.filter(
-    (hunt) => hunt.status === 'published' && hunt.id !== resumedHunt?.id,
-  );
+  const [state, setState] = useState<HuntsState>({ status: 'loading' });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadHunts(controller.signal).then((next) => {
+      if (!controller.signal.aborted) {
+        setState(next);
+      }
+    });
+    return () => controller.abort();
+  }, []);
+
+  const inProgress = state.status === 'ready' ? state.inProgress : null;
+  // The API only lists published hunts; the one to resume already has its card.
+  const openHunts =
+    state.status === 'ready'
+      ? state.hunts.filter((hunt) => hunt.id !== inProgress?.treasureHunt.id)
+      : [];
 
   return (
     <div className="flex flex-1 flex-col">
@@ -186,16 +218,22 @@ export function HuntsPage() {
         <SealCounter />
       </div>
 
-      {inProgress && resumedHunt && (
+      {inProgress && (
         <section className="mt-6 flex flex-col gap-3">
           <h2 className="text-label text-ink-soft uppercase">Tu reprends où ?</h2>
-          <ResumeCard hunt={resumedHunt} participation={inProgress} />
+          <ResumeCard participation={inProgress} />
         </section>
       )}
 
-      <section className="mt-8 flex flex-col gap-3">
+      <section aria-busy={state.status === 'loading'} className="mt-8 flex flex-col gap-3">
         <h2 className="text-label text-ink-soft uppercase">À découvrir</h2>
-        {openHunts.length > 0 ? (
+        {state.status === 'loading' && <p role="status">Chargement des chasses…</p>}
+        {state.status === 'error' && (
+          <Notice variant="error" role="alert" className="md:max-w-xl">
+            Impossible de charger les chasses. Vérifie ta connexion et réessaie.
+          </Notice>
+        )}
+        {state.status === 'ready' && openHunts.length > 0 && (
           <>
             <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
               {openHunts.map((hunt) => (
@@ -206,7 +244,8 @@ export function HuntsPage() {
             </ul>
             <p className="mt-3 text-center font-hand text-2xl text-sea md:hidden">{caveatLine}</p>
           </>
-        ) : (
+        )}
+        {state.status === 'ready' && openHunts.length === 0 && (
           <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
             Pas une voile à l'horizon : aucune chasse n'est ouverte pour l'instant. Reviens bientôt,
             d'autres cartes sont en train de se dessiner.
