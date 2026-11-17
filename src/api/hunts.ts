@@ -1,6 +1,11 @@
 import { authRequest } from '../auth/session';
 import type { PublishedHunt } from '../types/exports';
 
+/** The published hunts the player can join, with their stats. */
+export function fetchHunts(signal?: AbortSignal): Promise<PublishedHunt[]> {
+  return authRequest<PublishedHunt[]>('/treasure_hunts', { signal });
+}
+
 /** Throws an ApiError 404 for a draft, an archived hunt or a hunt of the player's own team. */
 export function fetchHunt(id: number, signal?: AbortSignal): Promise<PublishedHunt> {
   return authRequest<PublishedHunt>(`/treasure_hunts/${id}`, { signal });
