@@ -192,6 +192,8 @@ async function loadHunts(signal: AbortSignal): Promise<HuntsState> {
  */
 export function HuntsPage() {
   const [state, setState] = useState<HuntsState>({ status: 'loading' });
+  // Bumped by « Réessayer » to run the loading effect again.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -201,7 +203,12 @@ export function HuntsPage() {
       }
     });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
+
+  function retry() {
+    setState({ status: 'loading' });
+    setAttempt((current) => current + 1);
+  }
 
   const inProgress = state.status === 'ready' ? state.inProgress : null;
   // The API only lists published hunts; the one to resume already has its card.
@@ -229,9 +236,14 @@ export function HuntsPage() {
         <h2 className="text-label text-ink-soft uppercase">À découvrir</h2>
         {state.status === 'loading' && <p role="status">Chargement des chasses…</p>}
         {state.status === 'error' && (
-          <Notice variant="error" role="alert" className="md:max-w-xl">
-            Impossible de charger les chasses. Vérifie ta connexion et réessaie.
-          </Notice>
+          <div className="flex flex-col gap-4 md:max-w-xl">
+            <Notice variant="error" role="alert">
+              Impossible de charger les chasses. Vérifie ta connexion et réessaie.
+            </Notice>
+            <Button variant="paper" onClick={retry} className="md:w-fit">
+              Réessayer
+            </Button>
+          </div>
         )}
         {state.status === 'ready' && openHunts.length > 0 && (
           <>
