@@ -22,6 +22,22 @@ const illustrations: Partial<Record<BagObject, string>> = {
   vial: vialImg,
 };
 
+/**
+ * The object won at a halte, in its round slot.
+ *
+ * @example
+ * <WonObject halte={2} />
+ */
+export function WonObject({ halte }: { halte: number }) {
+  const object = bagObject(halte);
+  const image = illustrations[object];
+  return (
+    <Slot label={objectNames[object]}>
+      {image && <img src={image} alt="" draggable={false} className="select-none" />}
+    </Slot>
+  );
+}
+
 type BagProps = {
   /** Objects won so far, one per halte solved. */
   won: number;
@@ -51,16 +67,7 @@ export function Bag({ won, total, className = '' }: BagProps) {
       <div className="flex items-center justify-between gap-2">
         {Array.from({ length: total }, (_, index) => {
           const halte = index + 1;
-          if (halte > won) {
-            return <Slot key={halte} />;
-          }
-          const object = bagObject(halte);
-          const image = illustrations[object];
-          return (
-            <Slot key={halte} label={objectNames[object]}>
-              {image && <img src={image} alt="" draggable={false} className="select-none" />}
-            </Slot>
-          );
+          return halte > won ? <Slot key={halte} /> : <WonObject key={halte} halte={halte} />;
         })}
       </div>
     </div>

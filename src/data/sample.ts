@@ -1,3 +1,7 @@
+import anchorEmblem from '../assets/illustrations/emblem-anchor.webp';
+import bookEmblem from '../assets/illustrations/emblem-book.webp';
+import lighthouseEmblem from '../assets/illustrations/emblem-lighthouse.webp';
+import towerEmblem from '../assets/illustrations/emblem-tower.webp';
 import type {
   Attempt,
   ChoiceRiddle,
@@ -37,7 +41,7 @@ export const hunts: HuntWithDisplay[] = [
     status: 'published',
     publishedAt: '2026-09-01T08:00:00.000Z',
     stats: { riddlesCount: 7, players: 24, finishers: 9, record: 1265 },
-    emblem: '🗝️',
+    emblem: towerEmblem,
     difficulty: 'medium',
     area: 'Reims centre',
   },
@@ -50,7 +54,7 @@ export const hunts: HuntWithDisplay[] = [
     status: 'published',
     publishedAt: '2026-08-20T08:00:00.000Z',
     stats: { riddlesCount: 5, players: 11, finishers: 11, record: 1420 },
-    emblem: '📖',
+    emblem: bookEmblem,
     difficulty: 'easy',
     area: 'Campus Moulin',
   },
@@ -63,7 +67,7 @@ export const hunts: HuntWithDisplay[] = [
     status: 'published',
     publishedAt: '2026-07-15T08:00:00.000Z',
     stats: { riddlesCount: 6, players: 28, finishers: 10, record: 1580 },
-    emblem: '⚓',
+    emblem: anchorEmblem,
     difficulty: 'hard',
     area: 'Reims centre',
   },
@@ -76,7 +80,7 @@ export const hunts: HuntWithDisplay[] = [
     status: 'published',
     publishedAt: '2026-09-20T08:00:00.000Z',
     stats: { riddlesCount: 6, players: 3, finishers: 0, record: null },
-    emblem: '🏮',
+    emblem: lighthouseEmblem,
     difficulty: 'medium',
     area: 'Croix-Rouge',
   },

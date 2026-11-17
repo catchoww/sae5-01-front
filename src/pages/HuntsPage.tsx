@@ -1,10 +1,236 @@
+import { Link } from 'wouter';
+import sealImg from '../assets/illustrations/seal.webp';
+import shipImg from '../assets/illustrations/ship.webp';
+import { useProfile } from '../auth/useProfile';
 import { APP_NAME } from '../brand';
+import { WonObject } from '../components/game/Bag';
+import { Chip } from '../components/game/Chip';
+import { Difficulty } from '../components/game/Difficulty';
+import { PageTitle } from '../components/game/PageTitle';
+import { SegmentedProgress } from '../components/game/SegmentedProgress';
+import { BackIcon } from '../components/icons/BackIcon';
+import { Shore } from '../components/layout/Shore';
+import { Button } from '../components/ui/Button';
+import { hunts, participations, riddleProgress } from '../data/sample';
+import { formatDuration, participationProgress } from '../lib/exports';
+import type { HuntWithDisplay, Participation } from '../types/exports';
 
-export function HuntsPage() {
+const caveatLine = 'choisis, et file !';
+
+const difficultyLevel = { easy: 1, medium: 2, hard: 3 } as const;
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? 's' : ''}`;
+}
+
+function Emblem({ src, className }: { src: string; className: string }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={128}
+      height={128}
+      draggable={false}
+      className={`shrink-0 rounded-full select-none ${className}`}
+    />
+  );
+}
+
+/**
+ * Seals won, on phones only: from md: up, the header of the layout shows them.
+ * Until the profile arrives, the count stays invisible but keeps the chip at its size.
+ */
+function SealCounter() {
+  const profileState = useProfile();
+  const profile = profileState.status === 'ready' ? profileState.profile : null;
+  const count = profile?.sealCount ?? 0;
+  const word = count <= 1 ? 'sceau' : 'sceaux';
+
+  return (
+    <Chip
+      href="/profile"
+      aria-label={profile ? `${count} ${word} ${count <= 1 ? 'gagné' : 'gagnés'}` : 'Sceaux gagnés'}
+      className="shrink-0 self-end md:hidden"
+    >
+      <img
+        src={sealImg}
+        alt=""
+        width={26}
+        height={26}
+        draggable={false}
+        className="size-6.5 select-none"
+      />
+      <span className={profile ? undefined : 'invisible'}>
+        {count} {word}
+      </span>
+    </Chip>
+  );
+}
+
+type ResumeCardProps = {
+  hunt: HuntWithDisplay;
+  participation: Participation;
+};
+
+/**
+ * The hunt in progress. On phones the whole card leads to the ready screen;
+ * from md: a « Reprendre » button does, and from lg: the objects won show too.
+ */
+function ResumeCard({ hunt, participation }: ResumeCardProps) {
+  const { stepCurrent, solved, elapsedSeconds } = participationProgress(
+    participation,
+    riddleProgress,
+  );
+  const total = hunt.stats.riddlesCount;
+  const paused = participation.status === 'paused' ? ' · en pause' : '';
+  const summary = `Halte ${stepCurrent} sur ${total} · ${formatDuration(elapsedSeconds)}${paused}`;
+  const href = `/hunts/${hunt.id}/ready`;
+
   return (
     <>
-      <title>{`Chasses · ${APP_NAME}`}</title>
-      <h1 className="font-display text-3xl text-burgundy md:text-4xl">Chasses</h1>
+      <Link
+        href={href}
+        className="flex flex-col gap-3.5 rounded-card border-3 border-ink bg-gold p-3.5 shadow-sticker md:hidden"
+      >
+        <span className="flex items-center gap-3">
+          <Emblem src={hunt.emblem} className="size-12" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="font-display text-lg leading-tight">{hunt.name}</span>
+            <span className="text-[13px] font-semibold">{summary}</span>
+          </span>
+          <BackIcon className="size-6 shrink-0 rotate-180" />
+        </span>
+        <SegmentedProgress total={total} current={stepCurrent} />
+      </Link>
+
+      <article className="hidden items-center gap-5 rounded-card border-3 border-ink bg-gold px-5 py-4 shadow-sticker md:flex">
+        <Emblem src={hunt.emblem} className="size-16" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h3 className="font-display text-2xl leading-tight">{hunt.name}</h3>
+          <p className="text-sm font-semibold">{summary}</p>
+          <SegmentedProgress total={total} current={stepCurrent} className="mt-1.5 max-w-md" />
+        </div>
+        {solved > 0 && (
+          <div className="hidden shrink-0 gap-2 lg:flex">
+            {Array.from({ length: solved }, (_, index) => (
+              <WonObject key={index + 1} halte={index + 1} />
+            ))}
+          </div>
+        )}
+        <Button variant="paper" href={href} className="shrink-0">
+          Reprendre
+          <BackIcon className="size-5 rotate-180" />
+        </Button>
+      </article>
     </>
+  );
+}
+
+/**
+ * An open hunt: a row on phones and tablets, a card of the grid from lg: up.
+ */
+function OpenHuntCard({ hunt }: { hunt: HuntWithDisplay }) {
+  const level = difficultyLevel[hunt.difficulty];
+  const details = `${plural(hunt.stats.riddlesCount, 'halte')} · ${hunt.area} · ${plural(hunt.stats.players, 'joueur')}`;
+
+  return (
+    <Link
+      href={`/hunts/${hunt.id}`}
+      className="flex h-full items-center gap-3 rounded-card border-3 border-ink bg-paper px-3.5 py-3 shadow-sticker md:gap-4 md:px-4 md:py-3.5 lg:flex-col lg:items-stretch lg:p-5"
+    >
+      <span className="flex shrink-0 items-start justify-between">
+        <Emblem src={hunt.emblem} className="size-12 md:size-14 lg:size-16" />
+        <span className="hidden lg:block">
+          <Difficulty level={level} />
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="font-display text-[17px] leading-tight md:text-lg lg:text-xl">
+          {hunt.name}
+        </span>
+        <span className="text-xs text-ink-soft md:text-sm">{details}</span>
+        <span className="mt-2 hidden items-center gap-1 text-sm font-bold text-vermilion lg:flex">
+          Voir la chasse
+          <BackIcon className="size-4 rotate-180" />
+        </span>
+      </span>
+      <span className="shrink-0 lg:hidden">
+        <Difficulty level={level} />
+      </span>
+      <BackIcon className="hidden size-6 shrink-0 rotate-180 md:block lg:hidden" />
+    </Link>
+  );
+}
+
+/**
+ * First tab: the hunt to resume, then the open hunts. Sample data until the
+ * screen loads them from the API.
+ *
+ * @example
+ * <Route path="/hunts" component={HuntsPage} />
+ */
+export function HuntsPage() {
+  const inProgress = participations.find(
+    (participation) => participation.status === 'in_progress' || participation.status === 'paused',
+  );
+  const resumedHunt = inProgress && hunts.find((hunt) => hunt.id === inProgress.huntId);
+  const openHunts = hunts.filter(
+    (hunt) => hunt.status === 'published' && hunt.id !== resumedHunt?.id,
+  );
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <title>{`Chasses · ${APP_NAME}`}</title>
+      <div className="mt-3 flex items-center justify-between gap-4 md:mt-0">
+        <PageTitle>Chasses</PageTitle>
+        <SealCounter />
+      </div>
+
+      {inProgress && resumedHunt && (
+        <section className="mt-6 flex flex-col gap-3">
+          <h2 className="text-label text-ink-soft uppercase">Tu reprends où ?</h2>
+          <ResumeCard hunt={resumedHunt} participation={inProgress} />
+        </section>
+      )}
+
+      <section className="mt-8 flex flex-col gap-3">
+        <h2 className="text-label text-ink-soft uppercase">À découvrir</h2>
+        {openHunts.length > 0 ? (
+          <>
+            <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
+              {openHunts.map((hunt) => (
+                <li key={hunt.id}>
+                  <OpenHuntCard hunt={hunt} />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-center font-hand text-2xl text-sea md:hidden">{caveatLine}</p>
+          </>
+        ) : (
+          <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
+            Pas une voile à l'horizon : aucune chasse n'est ouverte pour l'instant. Reviens bientôt,
+            d'autres cartes sont en train de se dessiner.
+          </p>
+        )}
+      </section>
+
+      {openHunts.length > 0 && (
+        <Shore
+          illustration={
+            <img
+              src={shipImg}
+              alt=""
+              width={768}
+              height={788}
+              draggable={false}
+              className="h-44 w-auto select-none"
+            />
+          }
+          className="-mx-10 mt-auto -mb-6 pt-12 lg:-mx-20"
+        >
+          {caveatLine}
+        </Shore>
+      )}
+    </div>
   );
 }
