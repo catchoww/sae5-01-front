@@ -7,6 +7,7 @@ import type { Hunt } from './Hunt';
  * Grouped separately to not pollute the type `Hunt`.
  */
 export interface HuntMockupExtras {
+  /** URL of the round emblem image */
   emblem: string;
   difficulty: 'easy' | 'medium' | 'hard';
   /** zoned shown for the hunt's location */
