@@ -7,6 +7,7 @@ export * from './Participation';
 export * from './RiddleProgress';
 export * from './Attempt';
 export * from './Leaderboard';
+export * from './HuntLeaderboard';
 export * from './Crew';
 export * from './MyParticipation';
 export * from './ParticipationDetail';
