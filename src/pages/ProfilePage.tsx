@@ -21,7 +21,7 @@ import type { HuntLeaderboard, MyParticipation } from '../types/exports';
 type HuntsState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; participations: MyParticipation[]; bestRank: number | null };
+  | { status: 'ready'; participations: MyParticipation[] };
 
 const MIN_SEAL_SLOTS = 8;
 
@@ -68,15 +68,20 @@ function individualRank(leaderboard: HuntLeaderboard): number | null {
   return above.filter((line) => line.kind === 'player').length + 1;
 }
 
-/** The player's individual place in each hunt they finished, the best one kept. */
+/**
+ * The player's individual place in each hunt they finished, the best one kept.
+ * A leaderboard that fails (an archived hunt, ...) is left out of the best rank.
+ */
 async function bestRankOf(
   participations: MyParticipation[],
   signal: AbortSignal,
 ): Promise<number | null> {
-  const leaderboards = await Promise.all(
+  const results = await Promise.allSettled(
     participations.map((participation) => fetchLeaderboard(participation.treasureHunt.id, signal)),
   );
-  const ranks = leaderboards.map(individualRank).filter((rank): rank is number => rank !== null);
+  const ranks = results
+    .map((result) => (result.status === 'fulfilled' ? individualRank(result.value) : null))
+    .filter((rank): rank is number => rank !== null);
   return ranks.length > 0 ? Math.min(...ranks) : null;
 }
 
@@ -93,15 +98,19 @@ export function ProfilePage() {
   const profileState = useProfile();
   const isTablet = useMediaQuery('(min-width: 48rem)');
   const [hunts, setHunts] = useState<HuntsState>({ status: 'loading' });
+  const [bestRank, setBestRank] = useState<number | null>(null);
   const profile = profileState.status === 'ready' ? profileState.profile : null;
 
   useEffect(() => {
     const controller = new AbortController();
     fetchMyParticipations(controller.signal)
       .then(async (participations) => {
+        setHunts({ status: 'ready', participations });
         const finished = participations.filter(({ status }) => status === 'finished');
-        const bestRank = await bestRankOf(finished, controller.signal);
-        setHunts({ status: 'ready', participations, bestRank });
+        const rank = await bestRankOf(finished, controller.signal);
+        if (!controller.signal.aborted) {
+          setBestRank(rank);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -112,7 +121,6 @@ export function ProfilePage() {
   }, []);
 
   const participations = hunts.status === 'ready' ? hunts.participations : [];
-  const bestRank = hunts.status === 'ready' ? hunts.bestRank : null;
   const finished = participations.filter(({ status }) => status === 'finished');
   const toFinish = participations.filter(
     ({ status }) => status !== 'finished' && status !== 'abandoned',
