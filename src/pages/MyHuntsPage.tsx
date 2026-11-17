@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import bottleImg from '../assets/illustrations/bottle.webp';
 import towerEmblemImg from '../assets/illustrations/tower-emblem.webp';
-import { fetchMyParticipations } from '../api/participations';
+import { abandonParticipation, fetchMyParticipations } from '../api/participations';
 import { APP_NAME } from '../brand';
 import { Bag } from '../components/game/Bag';
 import { Seal } from '../components/game/Seal';
+import { AbandonConfirm } from '../components/hunt/AbandonConfirm';
 import { BackIcon } from '../components/icons/BackIcon';
 import { BagIcon } from '../components/icons/BagIcon';
 import { StopwatchIcon } from '../components/icons/StopwatchIcon';
@@ -13,6 +14,7 @@ import { Shore } from '../components/layout/Shore';
 import { Button } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
 import { Pips } from '../components/ui/Pips';
+import { Tag } from '../components/ui/Tag';
 import { formatDuration, sealLetter } from '../lib/exports';
 import type { MyParticipation } from '../types/exports';
 
@@ -31,11 +33,32 @@ function solvedCount(participation: MyParticipation): number {
   return Math.max(participation.currentRiddleNumber - 1, 0);
 }
 
-function InProgressCard({ participation }: { participation: MyParticipation }) {
+function focusOnMount(element: HTMLElement | null) {
+  element?.focus();
+}
+
+type InProgressCardProps = {
+  participation: MyParticipation;
+  onAbandoned: (participationId: number) => void;
+};
+
+function InProgressCard({ participation, onAbandoned }: InProgressCardProps) {
   const hunt = participation.treasureHunt;
   const solved = solvedCount(participation);
   const running = participation.status === 'in_progress';
   const notStarted = participation.status === 'registered';
+  const [confirmingAbandon, setConfirmingAbandon] = useState(false);
+  const [focusAbandon, setFocusAbandon] = useState(false);
+
+  async function abandon() {
+    await abandonParticipation(participation.id);
+    onAbandoned(participation.id);
+  }
+
+  function cancelAbandon() {
+    setConfirmingAbandon(false);
+    setFocusAbandon(true);
+  }
 
   return (
     <article className="flex flex-col gap-4 rounded-card border-3 border-ink bg-gold p-4 shadow-sticker">
@@ -76,6 +99,18 @@ function InProgressCard({ participation }: { participation: MyParticipation }) {
       <div className="hidden md:block">
         <Bag won={solved} total={participation.totalRiddles} />
       </div>
+      {confirmingAbandon ? (
+        <AbandonConfirm huntName={hunt.name} onConfirm={abandon} onCancel={cancelAbandon} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirmingAbandon(true)}
+          autoFocus={focusAbandon}
+          className="-my-2 flex min-h-11 items-center self-end text-sm font-semibold text-burgundy underline underline-offset-2"
+        >
+          Abandonner la chasse
+        </button>
+      )}
     </article>
   );
 }
@@ -102,9 +137,34 @@ function FinishedCard({ participation }: { participation: MyParticipation }) {
   );
 }
 
+type AbandonedCardProps = {
+  participation: MyParticipation;
+  focused: boolean;
+};
+
+/** An abandoned hunt: no « Reprendre » and no time, since none of them count. */
+function AbandonedCard({ participation, focused }: AbandonedCardProps) {
+  return (
+    <article
+      ref={focused ? focusOnMount : undefined}
+      tabIndex={focused ? -1 : undefined}
+      className="flex h-full flex-col gap-1 rounded-field border-3 border-ink bg-sand px-4 py-3"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h3 className="font-display text-lg leading-tight">{participation.treasureHunt.name}</h3>
+        <Tag>Abandonnée</Tag>
+      </div>
+      {participation.crew && (
+        <p className="text-sm text-ink-soft">avec {participation.crew.name}</p>
+      )}
+    </article>
+  );
+}
+
 /**
- * The player's hunts, from the API: the ones to start or resume, and the
- * finished ones, which cannot be played again. Abandoned hunts come with #30.
+ * The player's hunts, from the API: the ones to start or resume, which can
+ * be abandoned after a confirmation, the finished ones, which cannot be played
+ * again, and the abandoned ones.
  *
  * @example
  * <Route path="/my-hunts" component={MyHuntsPage} />
@@ -113,6 +173,7 @@ export function MyHuntsPage() {
   const [state, setState] = useState<MyHuntsState>({ status: 'loading' });
   // Bumped by "Réessayer" to run the loading effect again.
   const [attempt, setAttempt] = useState(0);
+  const [abandonedId, setAbandonedId] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -132,12 +193,29 @@ export function MyHuntsPage() {
     setAttempt((current) => current + 1);
   }
 
+  function markAbandoned(participationId: number) {
+    setState((current) =>
+      current.status === 'ready'
+        ? {
+            status: 'ready',
+            participations: current.participations.map((participation) =>
+              participation.id === participationId
+                ? { ...participation, status: 'abandoned' }
+                : participation,
+            ),
+          }
+        : current,
+    );
+    setAbandonedId(participationId);
+  }
+
   const participations = state.status === 'ready' ? state.participations : [];
   const inProgress = participations.filter((p) =>
     ['registered', 'in_progress', 'paused'].includes(p.status),
   );
   const finished = participations.filter((p) => p.status === 'finished');
-  const nothing = state.status === 'ready' && inProgress.length === 0 && finished.length === 0;
+  const abandoned = participations.filter((p) => p.status === 'abandoned');
+  const nothing = state.status === 'ready' && participations.length === 0;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -177,7 +255,11 @@ export function MyHuntsPage() {
               <h2 className="text-label text-ink-soft uppercase">En cours</h2>
               {inProgress.length > 0 ? (
                 inProgress.map((participation) => (
-                  <InProgressCard key={participation.id} participation={participation} />
+                  <InProgressCard
+                    key={participation.id}
+                    participation={participation}
+                    onAbandoned={markAbandoned}
+                  />
                 ))
               ) : (
                 <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
@@ -203,6 +285,22 @@ export function MyHuntsPage() {
                 <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
                   Aucune chasse terminée pour l'instant.
                 </p>
+              )}
+
+              {abandoned.length > 0 && (
+                <>
+                  <h2 className="mt-5 text-label text-ink-soft uppercase">Abandonnées</h2>
+                  <ul className="flex flex-col gap-3 md:flex-row md:flex-wrap lg:flex-col">
+                    {abandoned.map((participation) => (
+                      <li key={participation.id} className="md:flex-1">
+                        <AbandonedCard
+                          participation={participation}
+                          focused={participation.id === abandonedId}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </section>
           </div>
