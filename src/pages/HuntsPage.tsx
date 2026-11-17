@@ -85,11 +85,9 @@ type ResumeCardProps = {
  * from md: a « Reprendre » button does, and from lg: the objects won show too.
  */
 function ResumeCard({ participation }: ResumeCardProps) {
-  const {
-    treasureHunt: hunt,
-    currentRiddleNumber: stepCurrent,
-    totalRiddles: total,
-  } = participation;
+  const { treasureHunt: hunt, totalRiddles: total } = participation;
+  // Never past the last halte, even when the API's number runs ahead of the count.
+  const stepCurrent = Math.min(participation.currentRiddleNumber, total);
   // The halte unlocked last may still be running: only the ones before it are surely solved.
   const solved = Math.max(stepCurrent - 1, 0);
   const paused = participation.status === 'paused' ? ' · en pause' : '';
