@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
+import { fetchLeaderboard } from '../api/hunts';
+import { fetchMyParticipations } from '../api/participations';
 import { signOut } from '../auth/session';
 import { useProfile } from '../auth/useProfile';
 import { APP_NAME } from '../brand';
@@ -10,9 +13,15 @@ import { PencilIcon } from '../components/icons/PencilIcon';
 import { UserIcon } from '../components/icons/UserIcon';
 import { Wave } from '../components/layout/Wave';
 import { Card } from '../components/ui/Card';
-import { finishResults, hunts, participations, riddleProgress } from '../data/sample';
+import { Notice } from '../components/ui/Notice';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { initials, participationProgress, sealLetter } from '../lib/exports';
+import { initials, sealLetter } from '../lib/exports';
+import type { MyParticipation } from '../types/exports';
+
+type HuntsState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; participations: MyParticipation[]; bestRank: number | null };
 
 const designerHint = 'crée ta première chasse, et tu deviens concepteur !';
 
@@ -25,49 +34,99 @@ function formatHours(seconds: number): string {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
+/** The running riddle is not solved yet, the last one of a paused hunt is. */
+function solvedRiddles(participation: MyParticipation): number {
+  if (participation.status === 'finished') {
+    return participation.totalRiddles;
+  }
+  if (participation.status === 'paused') {
+    return participation.currentRiddleNumber;
+  }
+  return Math.max(participation.currentRiddleNumber - 1, 0);
+}
+
+function huntingSeconds(participation: MyParticipation): number {
+  if (participation.status === 'finished') {
+    return participation.totalTimeSeconds ?? participation.elapsedSeconds;
+  }
+  return participation.elapsedSeconds;
+}
+
+/** The player's place in each hunt they finished, the best one kept. */
+async function bestRankOf(
+  participations: MyParticipation[],
+  signal: AbortSignal,
+): Promise<number | null> {
+  const leaderboards = await Promise.all(
+    participations.map((participation) => fetchLeaderboard(participation.treasureHunt.id, signal)),
+  );
+  const ranks = leaderboards.flatMap((leaderboard) =>
+    leaderboard.lines
+      .filter((line) => line.kind === 'player' && line.mine)
+      .map((line) => line.rank),
+  );
+  return ranks.length > 0 ? Math.min(...ranks) : null;
+}
+
 /**
  * The player and the seals they won. On phones the sea header runs to the
  * screen edges; from md: it becomes a card with the stats inside, and from
  * lg: the seals move to a second column.
  *
- * The hunts and their results still come from the sample data, only the
- * name comes from GET /api/me.
+ * Until the API answers, and if it fails, the counters stay at 0 and no seal
+ * is shown.
  */
 export function ProfilePage() {
   const [, navigate] = useLocation();
   const profileState = useProfile();
   const isTablet = useMediaQuery('(min-width: 48rem)');
+  const [hunts, setHunts] = useState<HuntsState>({ status: 'loading' });
   const profile = profileState.status === 'ready' ? profileState.profile : null;
 
-  const finished = participations.filter((participation) => participation.status === 'finished');
-  const wonHuntIds = new Set(finished.map((participation) => participation.huntId));
-  const seals = hunts
-    .filter((hunt) => hunt.status === 'published')
-    .toSorted((a, b) => Number(wonHuntIds.has(b.id)) - Number(wonHuntIds.has(a.id)));
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchMyParticipations(controller.signal)
+      .then(async (participations) => {
+        const finished = participations.filter(({ status }) => status === 'finished');
+        const bestRank = await bestRankOf(finished, controller.signal);
+        setHunts({ status: 'ready', participations, bestRank });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setHunts({ status: 'error' });
+        }
+      });
+    return () => controller.abort();
+  }, []);
 
-  let haltes = 0;
-  let huntingSeconds = 0;
-  for (const participation of participations) {
-    if (participation.status === 'finished') {
-      haltes += hunts.find((hunt) => hunt.id === participation.huntId)?.stats.riddlesCount ?? 0;
-      huntingSeconds += participation.totalTimeSeconds ?? 0;
-    } else {
-      const progress = participationProgress(participation, riddleProgress);
-      haltes += progress.solved;
-      huntingSeconds += progress.elapsedSeconds;
-    }
-  }
-  const ranks = finished.flatMap((participation) => finishResults[participation.id]?.rank ?? []);
-  const bestRank = ranks.length > 0 ? `${Math.min(...ranks)}e` : '—';
+  const participations = hunts.status === 'ready' ? hunts.participations : [];
+  const bestRank = hunts.status === 'ready' ? hunts.bestRank : null;
+  const finished = participations.filter(({ status }) => status === 'finished');
+  const toFinish = participations.filter(
+    ({ status }) => status !== 'finished' && status !== 'abandoned',
+  );
+  const sealCount = profile?.sealCount ?? 0;
   const finishedLabel =
     finished.length > 1
       ? `${finished.length} chasses terminées`
       : `${finished.length} chasse terminée`;
 
+  let haltes = 0;
+  let seconds = 0;
+  for (const participation of participations) {
+    haltes += solvedRiddles(participation);
+    seconds += huntingSeconds(participation);
+  }
+
+  let rankLabel = '—';
+  if (bestRank !== null) {
+    rankLabel = bestRank === 1 ? '1er' : `${bestRank}e`;
+  }
+
   const stats = [
     { value: haltes, label: 'haltes' },
-    { value: bestRank, label: 'meilleur rang' },
-    { value: formatHours(huntingSeconds), label: 'de chasse' },
+    { value: rankLabel, label: 'meilleur rang' },
+    { value: formatHours(seconds), label: 'de chasse' },
   ];
 
   function handleSignOut() {
@@ -100,7 +159,10 @@ export function ProfilePage() {
           <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full" />
         </header>
 
-        <ul className="mt-5.5 flex gap-2.5 px-4 md:mt-2.5 md:gap-3.5 md:pb-4">
+        <ul
+          aria-busy={hunts.status === 'loading'}
+          className="mt-5.5 flex gap-2.5 px-4 md:mt-2.5 md:gap-3.5 md:pb-4"
+        >
           {stats.map(({ value, label }) => (
             <li key={label} className="flex-1">
               <Card flat className="flex flex-col items-center px-1 py-2 text-center md:py-2.5">
@@ -125,28 +187,35 @@ export function ProfilePage() {
           <span aria-hidden="true" className="h-0.5 flex-1 rounded-full bg-ink/25" />
           <p className="text-sm font-bold text-burgundy tabular-nums">
             <span className="sr-only">Sceaux gagnés : </span>
-            {finished.length}
+            {sealCount}
           </p>
         </div>
+        {hunts.status === 'error' && (
+          <Notice variant="error" role="alert" className="mt-3">
+            Impossible de charger tes chasses. Vérifie ta connexion et réessaie.
+          </Notice>
+        )}
         <Card className="mt-3 p-4 md:p-6">
           <ul className="grid grid-cols-4 gap-y-3 md:gap-y-6">
-            {seals.map((hunt) => {
-              const won = wonHuntIds.has(hunt.id);
-              return (
-                <li key={hunt.id} className="flex flex-col items-center gap-1.5">
-                  {won ? (
-                    <Seal size={isTablet ? 84 : 56} letter={sealLetter(hunt.name)} />
-                  ) : (
-                    <Seal size={isTablet ? 68 : 46} empty className="m-1.25 md:m-2" />
-                  )}
-                  <span
-                    className={`sr-only text-center text-[15px] md:not-sr-only ${won ? 'font-bold' : 'font-semibold text-ink-faint'}`}
-                  >
-                    {won ? hunt.shortTitle : 'à gagner'}
-                  </span>
-                </li>
-              );
-            })}
+            {finished.map((participation) => (
+              <li key={participation.id} className="flex flex-col items-center gap-1.5">
+                <Seal
+                  size={isTablet ? 84 : 56}
+                  letter={sealLetter(participation.treasureHunt.name)}
+                />
+                <span className="sr-only text-center text-[15px] font-bold md:not-sr-only md:line-clamp-2">
+                  {participation.treasureHunt.name}
+                </span>
+              </li>
+            ))}
+            {toFinish.map((participation) => (
+              <li key={participation.id} className="flex flex-col items-center gap-1.5">
+                <Seal size={isTablet ? 68 : 46} empty className="m-1.25 md:m-2" />
+                <span className="sr-only text-center text-[15px] font-semibold text-ink-faint md:not-sr-only">
+                  à gagner
+                </span>
+              </li>
+            ))}
           </ul>
         </Card>
         {/* Under the seals from lg: up; on smaller screens it closes the page instead. */}
