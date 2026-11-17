@@ -43,7 +43,6 @@ export const hunts: HuntWithDisplay[] = [
     emblem: towerEmblem,
     difficulty: 'medium',
     area: 'Reims centre',
-    shortTitle: 'Bâtiment M',
   },
   {
     id: 2,
@@ -57,7 +56,6 @@ export const hunts: HuntWithDisplay[] = [
     emblem: bookEmblem,
     difficulty: 'easy',
     area: 'Campus Moulin',
-    shortTitle: 'La BU',
   },
   {
     id: 3,
@@ -71,7 +69,6 @@ export const hunts: HuntWithDisplay[] = [
     emblem: anchorEmblem,
     difficulty: 'hard',
     area: 'Reims centre',
-    shortTitle: 'Colbert',
   },
   {
     id: 4,
@@ -85,7 +82,6 @@ export const hunts: HuntWithDisplay[] = [
     emblem: lighthouseEmblem,
     difficulty: 'medium',
     area: 'Croix-Rouge',
-    shortTitle: 'La Vigie',
   },
 ];
 
