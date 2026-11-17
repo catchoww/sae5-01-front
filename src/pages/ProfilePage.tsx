@@ -128,10 +128,9 @@ export function ProfilePage() {
   // Whole rows of 4, and never fewer than the two rows of the mockup.
   const slots = Math.max(MIN_SEAL_SLOTS, Math.ceil((finished.length + toFinish) / 4) * 4);
   const sealCount = profile?.sealCount ?? 0;
+  // A seal per finished hunt: the header and the seal counter read the same number.
   const finishedLabel =
-    finished.length > 1
-      ? `${finished.length} chasses terminées`
-      : `${finished.length} chasse terminée`;
+    sealCount > 1 ? `${sealCount} chasses terminées` : `${sealCount} chasse terminée`;
 
   let haltes = 0;
   let seconds = 0;
