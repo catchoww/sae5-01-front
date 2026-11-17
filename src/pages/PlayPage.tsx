@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Redirect, useLocation, useParams } from 'wouter';
 import { APP_NAME } from '../brand';
 import { GameHeader } from '../components/game/GameHeader';
+import { RiddleMap } from '../components/game/RiddleMap';
 import { ChoiceAnswer } from '../components/riddle/ChoiceAnswer';
 import { FreeTextAnswer } from '../components/riddle/FreeTextAnswer';
 import { GeoAnswer } from '../components/riddle/GeoAnswer';
@@ -95,9 +96,18 @@ export function PlayPage() {
     <main className="relative h-dvh overflow-hidden surface-paper">
       <title>{`Halte ${numeral} · ${hunt.name} · ${APP_NAME}`}</title>
 
-      <p className="absolute inset-x-0 top-1/3 px-4 text-center font-hand text-2xl text-ink-soft lg:left-1/3">
-        la carte réelle arrive bientôt
-      </p>
+      <RiddleMap
+        current={{
+          order: riddle.order,
+          latitude: riddle.placeLatitude,
+          longitude: riddle.placeLongitude,
+        }}
+        found={riddles.slice(0, solved).map((foundRiddle) => ({
+          order: foundRiddle.order,
+          latitude: foundRiddle.placeLatitude,
+          longitude: foundRiddle.placeLongitude,
+        }))}
+      />
 
       <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-10 md:inset-x-8 md:top-8 lg:right-auto lg:left-10 lg:w-120">
         <GameHeader
