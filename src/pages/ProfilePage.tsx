@@ -47,13 +47,6 @@ function solvedRiddles(participation: MyParticipation): number {
   return Math.max(participation.currentRiddleNumber - 1, 0);
 }
 
-function huntingSeconds(participation: MyParticipation): number {
-  if (participation.status === 'finished') {
-    return participation.totalTimeSeconds ?? participation.elapsedSeconds;
-  }
-  return participation.elapsedSeconds;
-}
-
 /** The player's place in each hunt they finished, the best one kept. */
 async function bestRankOf(
   participations: MyParticipation[],
@@ -119,7 +112,10 @@ export function ProfilePage() {
   let seconds = 0;
   for (const participation of participations) {
     haltes += solvedRiddles(participation);
-    seconds += huntingSeconds(participation);
+    // Only finished hunts count, as for the leaderboard: an abandoned one never stops its clock.
+    if (participation.status === 'finished') {
+      seconds += participation.elapsedSeconds;
+    }
   }
 
   let rankLabel = '—';
