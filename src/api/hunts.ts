@@ -7,13 +7,14 @@ export function fetchHunt(id: number, signal?: AbortSignal): Promise<PublishedHu
 }
 
 /**
- * Joins the hunt alone. Throws an ApiError 409 when the player already
- * joined it, 403 for a hunt of their own team.
+ * Joins the hunt alone, or with one of the player's crews. Without a crew the
+ * body stays an empty object: the API reads `crewId` from it. Throws an
+ * ApiError 409 when the player already joined it, 403 for a hunt of their own
+ * team or a crew they are not in.
  */
-export async function joinHunt(id: number): Promise<void> {
-  // An empty body: the API reads the crew from it, none means alone.
+export async function joinHunt(id: number, crewId: number | null = null): Promise<void> {
   await authRequest<unknown>(`/treasure_hunts/${id}/participations`, {
     method: 'POST',
-    body: {},
+    body: crewId === null ? {} : { crewId },
   });
 }

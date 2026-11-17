@@ -1,21 +1,6 @@
-import { useState } from 'react';
-import { Link, useLocation } from 'wouter';
-import { ApiError } from '../../api/client';
-import { joinHunt } from '../../api/hunts';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../ui/Button';
-import { Notice } from '../ui/Notice';
-
-type JoinError = 'joined' | 'own-team' | 'server' | 'offline';
-
-function joinError(error: unknown): JoinError {
-  if (!(error instanceof ApiError)) {
-    return 'offline';
-  }
-  if (error.status === 409) {
-    return 'joined';
-  }
-  return error.status === 403 ? 'own-team' : 'server';
-}
+import { JoinHuntForm } from './JoinHuntForm';
 
 type JoinHuntButtonProps = {
   huntId: number;
@@ -23,54 +8,58 @@ type JoinHuntButtonProps = {
 };
 
 /**
- * « Embarquer » on the hunt detail: joins the hunt alone, then opens « Mes
- * chasses ». A refusal shows above the button.
+ * « Embarquer » on the hunt detail. Opens a modal dialog to pick alone or a
+ * crew: the focus stays inside, Escape closes it and the focus goes back to
+ * the button. A bottom sheet on phones, centered from md: up.
  *
  * @example
  * <JoinHuntButton huntId={hunt.id} className="flex-1" />
  */
 export function JoinHuntButton({ huntId, className }: JoinHuntButtonProps) {
-  const [, navigate] = useLocation();
-  const [joining, setJoining] = useState(false);
-  const [error, setError] = useState<JoinError | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const titleId = useId();
 
-  async function join() {
-    if (joining) {
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) {
       return;
     }
-    setJoining(true);
-    setError(null);
-    try {
-      await joinHunt(huntId);
-      // TODO: open /hunts/{id}/ready once that screen reads the participation from the API
-      navigate('/my-hunts');
-    } catch (caught) {
-      setError(joinError(caught));
-      setJoining(false);
-    }
+    dialog.showModal();
+    dialog.querySelector<HTMLInputElement>('input:checked')?.focus();
+  }, [open]);
+
+  function openDialog() {
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+  }
+
+  function handleClose() {
+    setOpen(false);
+    openerRef.current?.focus();
   }
 
   return (
-    <div className={['flex flex-col gap-3', className].filter(Boolean).join(' ')}>
-      {error && (
-        <Notice variant="error" role="alert">
-          {error === 'joined' && (
-            <>
-              Tu participes déjà à cette chasse.{' '}
-              <Link href="/my-hunts" className="font-semibold underline underline-offset-2">
-                Voir Mes chasses
-              </Link>
-            </>
-          )}
-          {error === 'own-team' && 'Tu ne peux pas jouer une chasse de ton équipe.'}
-          {error === 'server' && 'Le serveur a rencontré un problème. Réessaie dans un instant.'}
-          {error === 'offline' &&
-            'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'}
-        </Notice>
-      )}
-      <Button variant="primary" onClick={join} aria-disabled={joining}>
-        {joining ? 'Embarquement…' : 'Embarquer pour cette chasse !'}
+    <div className={className}>
+      <Button variant="primary" onClick={openDialog} aria-haspopup="dialog" className="w-full">
+        Embarquer pour cette chasse !
       </Button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        onClose={handleClose}
+        className="mx-auto mt-auto mb-0 w-full max-w-none overflow-y-auto rounded-t-card border-3 border-b-0 border-ink bg-sand p-4 pb-safe-4 text-ink shadow-sticker backdrop:bg-abyss/60 md:m-auto md:max-w-lg md:rounded-card md:border-b-3 md:p-6"
+      >
+        {open && (
+          <JoinHuntForm
+            huntId={huntId}
+            titleId={titleId}
+            onCancel={() => dialogRef.current?.close()}
+          />
+        )}
+      </dialog>
     </div>
   );
 }
