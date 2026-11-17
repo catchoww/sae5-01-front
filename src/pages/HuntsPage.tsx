@@ -14,10 +14,19 @@ import { BackIcon } from '../components/icons/BackIcon';
 import { Shore } from '../components/layout/Shore';
 import { Button } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
+import { Tag } from '../components/ui/Tag';
 import { formatDuration, huntEmblem } from '../lib/exports';
 import type { MyParticipation, PublishedHunt } from '../types/exports';
 
 const caveatLine = 'choisis, et file !';
+
+const joinedTags = {
+  registered: { label: 'à commencer', tone: 'sea' },
+  in_progress: { label: 'en cours', tone: 'sea' },
+  paused: { label: 'en cours', tone: 'sea' },
+  finished: { label: 'terminée', tone: 'paper' },
+  abandoned: { label: 'abandonnée', tone: 'paper' },
+} as const;
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count > 1 ? 's' : ''}`;
@@ -134,8 +143,10 @@ function ResumeCard({ participation }: ResumeCardProps) {
 /**
  * An open hunt: a row on phones and tablets, a card of the grid from lg: up.
  * The API does not send the area nor the difficulty yet, so they stay out.
+ * A tag tells the hunts the player already joined.
  */
 function OpenHuntCard({ hunt }: { hunt: PublishedHunt }) {
+  const joined = hunt.participationStatus ? joinedTags[hunt.participationStatus] : null;
   const details = `${plural(hunt.stats.riddlesCount, 'halte')} · ${plural(hunt.stats.players, 'joueur')}`;
 
   return (
@@ -154,6 +165,11 @@ function OpenHuntCard({ hunt }: { hunt: PublishedHunt }) {
           <BackIcon className="size-4 rotate-180" />
         </span>
       </span>
+      {joined && (
+        <Tag tone={joined.tone} className="shrink-0 lg:self-start">
+          {joined.label}
+        </Tag>
+      )}
       <BackIcon className="hidden size-6 shrink-0 rotate-180 md:block lg:hidden" />
     </Link>
   );
