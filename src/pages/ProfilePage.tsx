@@ -16,7 +16,7 @@ import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { initials, sealLetter } from '../lib/exports';
-import type { MyParticipation } from '../types/exports';
+import type { HuntLeaderboard, MyParticipation } from '../types/exports';
 
 type HuntsState =
   | { status: 'loading' }
@@ -47,7 +47,25 @@ function solvedRiddles(participation: MyParticipation): number {
   return Math.max(participation.currentRiddleNumber - 1, 0);
 }
 
-/** The player's place in each hunt they finished, the best one kept. */
+/**
+ * The player's place among the players only: `rank` counts the crews too, so
+ * a faster crew would push the player down one place.
+ */
+function individualRank(leaderboard: HuntLeaderboard): number | null {
+  const own = leaderboard.lines.find((line) => line.kind === 'player' && line.mine);
+  if (!own) {
+    return null;
+  }
+  const above = leaderboard.lines.filter((line) => line.rank < own.rank);
+  // Below the top 10 the lines in between are not sent: keep the back's rank,
+  // never better than the real one.
+  if (above.length < own.rank - 1) {
+    return own.rank;
+  }
+  return above.filter((line) => line.kind === 'player').length + 1;
+}
+
+/** The player's individual place in each hunt they finished, the best one kept. */
 async function bestRankOf(
   participations: MyParticipation[],
   signal: AbortSignal,
@@ -55,11 +73,7 @@ async function bestRankOf(
   const leaderboards = await Promise.all(
     participations.map((participation) => fetchLeaderboard(participation.treasureHunt.id, signal)),
   );
-  const ranks = leaderboards.flatMap((leaderboard) =>
-    leaderboard.lines
-      .filter((line) => line.kind === 'player' && line.mine)
-      .map((line) => line.rank),
-  );
+  const ranks = leaderboards.map(individualRank).filter((rank): rank is number => rank !== null);
   return ranks.length > 0 ? Math.min(...ranks) : null;
 }
 
