@@ -38,7 +38,7 @@ export function AppLayout({ children, hideTabBarOnPhones = false }: AppLayoutPro
 
   return (
     <div className="relative flex min-h-dvh flex-col surface-paper">
-      <header className="relative hidden h-25 surface-sea md:block lg:h-27">
+      <header className="relative hidden h-25 surface-sea wave-edge-bottom md:block lg:h-27">
         <div className="relative z-10 flex items-center gap-3.5 px-8 pt-5 lg:gap-4.5 lg:px-20 lg:pt-5.5">
           <Link
             href="/hunts"
@@ -82,7 +82,7 @@ export function AppLayout({ children, hideTabBarOnPhones = false }: AppLayoutPro
             {profileState.status === 'error' && <UserIcon className="size-6" />}
           </Link>
         </div>
-        <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full" />
+        <Wave className="absolute inset-x-0 bottom-0 h-5.5 w-full" />
       </header>
 
       {!hideTabBarOnPhones && (
