@@ -49,10 +49,10 @@ async function loadLeaderboard(huntId: number, signal: AbortSignal): Promise<Lea
 }
 
 /**
- * Time leaderboard of a hunt, from the API: the podium for the first three,
- * then a list where the player's own row stands out, even below the top 10.
- * When the player is 4th, a line says how much time they missed the podium
- * by. The page draws its own frame, so an unknown id gets the full-screen
+ * Time leaderboard of a hunt, from the API: the podium for the first three
+ * players, then a list where the player's own row stands out, even below the
+ * top 10. When the player is the 4th player, a line says how much time they
+ * missed the podium by. The page draws its own frame, so an unknown id gets the full-screen
  * not-found page instead.
  *
  * @example
@@ -169,11 +169,14 @@ function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
     );
   }
 
-  const podium = lines.filter((line) => line.rank <= 3);
-  const others = lines.filter((line) => line.rank > 3);
-  const mine = lines.find((line) => line.mine);
-  const myTime = mine?.rank === 4 ? mine.totalTimeSeconds : null;
-  const thirdTime = lines.find((line) => line.rank === 3)?.totalTimeSeconds ?? null;
+  // The ranks are shared with the crews: the podium is the first three players, whatever their rank.
+  // A line further down than the top 10 is the player's own and never climbs on it.
+  const topPlayers = lines.filter((line) => line.rank <= TOP);
+  const podium = topPlayers.slice(0, 3);
+  const others = lines.filter((line) => !podium.includes(line));
+  const fourth = topPlayers.at(3);
+  const myTime = fourth?.mine ? fourth.totalTimeSeconds : null;
+  const thirdTime = podium.at(2)?.totalTimeSeconds ?? null;
   const missedBy = myTime !== null && thirdTime !== null ? myTime - thirdTime : null;
 
   return (

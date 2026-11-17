@@ -11,7 +11,7 @@ const places = {
 } as const;
 
 type PodiumProps = {
-  /** The players ranked first to third, in rank order. */
+  /** The first three players, in rank order. Their API ranks may skip a crew. */
   entries: LeaderboardPlayerLine[];
   className?: string;
 };
@@ -29,13 +29,15 @@ export function Podium({ entries, className = '' }: PodiumProps) {
   return (
     <div className={className}>
       <ol aria-label="Podium" className="flex items-end gap-2 md:gap-3">
-        {entries.map((entry) => {
-          const place = places[entry.rank as keyof typeof places];
+        {entries.map((entry, index) => {
+          // The step follows the order of the players, not the rank shared with the crews.
+          const step = (index + 1) as keyof typeof places;
+          const place = places[step];
           const { firstName, lastNameInitial } = entry.player;
           return (
             <li
               key={entry.participationId}
-              value={entry.rank}
+              value={step}
               className={`flex min-w-0 flex-1 flex-col items-center ${place.order}`}
             >
               <span aria-hidden="true">
@@ -61,7 +63,7 @@ export function Podium({ entries, className = '' }: PodiumProps) {
                   aria-hidden="true"
                   className={`grid size-11 place-items-center rounded-full border-2 border-ink font-display text-xl shadow-sticker-xs md:size-13 md:text-2xl ${place.plaque}`}
                 >
-                  {entry.rank}
+                  {step}
                 </span>
               </div>
             </li>
