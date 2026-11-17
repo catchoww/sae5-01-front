@@ -36,15 +36,18 @@ function formatHours(seconds: number): string {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-/** The running riddle is not solved yet, the last one of a paused hunt is. */
+/**
+ * The running riddle is not solved yet, the last one of a paused hunt is.
+ * Capped at the hunt's riddles: `currentRiddleNumber` is the riddle's
+ * `orderInHunt`, which does not always count from 1.
+ */
 function solvedRiddles(participation: MyParticipation): number {
-  if (participation.status === 'finished') {
-    return participation.totalRiddles;
+  const { status, currentRiddleNumber, totalRiddles } = participation;
+  if (status === 'finished') {
+    return totalRiddles;
   }
-  if (participation.status === 'paused') {
-    return participation.currentRiddleNumber;
-  }
-  return Math.max(participation.currentRiddleNumber - 1, 0);
+  const solved = status === 'paused' ? currentRiddleNumber : currentRiddleNumber - 1;
+  return Math.min(Math.max(solved, 0), totalRiddles);
 }
 
 /**
