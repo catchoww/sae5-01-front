@@ -35,7 +35,8 @@ export function PlayPage() {
   const riddles = hunt ? [...(riddlesByHunt[hunt.id] ?? [])].sort((a, b) => a.order - b.order) : [];
   const joined = participations.find((candidate) => candidate.huntId === hunt?.id);
   const solved = joined ? participationProgress(joined, riddleProgress).solved : 0;
-  const riddle = joined?.status === 'finished' ? undefined : riddles[solved];
+  const over = joined?.status === 'finished' || joined?.status === 'abandoned';
+  const riddle = over ? undefined : riddles[solved];
 
   const [halte] = useState(() => (hunt && riddle ? startSampleHalte(hunt.id, riddle) : null));
   const [openedAt] = useState(() => Date.now());
@@ -53,6 +54,9 @@ export function PlayPage() {
 
   if (!hunt) {
     return <NotFoundPage />;
+  }
+  if (joined?.status === 'abandoned') {
+    return <Redirect to="/my-hunts" replace />;
   }
   if (!riddle || !halte) {
     return <Redirect to={`/hunts/${hunt.id}/result`} replace />;
