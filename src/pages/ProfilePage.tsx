@@ -108,7 +108,8 @@ export function ProfilePage() {
       .then(async (participations) => {
         setHunts({ status: 'ready', participations });
         const finished = participations.filter(({ status }) => status === 'finished');
-        const rank = await bestRankOf(finished, controller.signal);
+        // The rank never takes the participations down with it, even on a malformed answer.
+        const rank = await bestRankOf(finished, controller.signal).catch(() => null);
         if (!controller.signal.aborted) {
           setBestRank(rank);
         }
