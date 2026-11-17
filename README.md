@@ -39,6 +39,10 @@ their profile.
 - The app layout and its tab bar: « Chasses », « Mes chasses », « Profil ». From tablets up, the
   header shows the signed-in player: their initials and their number of seals, read once per
   session from `GET /api/me`.
+- « Profil »: the player's name and initials, their hunts finished, three stats (haltes solved,
+  best rank, time spent hunting) and the seals they won, in a grid of at least 8 slots. It reads
+  `GET /api/me`, `GET /api/me/participations` and the leaderboard of each finished hunt; until
+  they answer, the stats stay at 0 and the seals empty. « Mes informations » does nothing yet.
 - « Mes équipages », opened from the profile: the player's crews and their members, the join code
   of each crew with a copy button, creating a crew, joining one with its 8-character code, and
   leaving one after a confirmation. All of it goes through the API.
