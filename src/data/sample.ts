@@ -290,6 +290,7 @@ export const participationInProgress: Participation = {
   startedAt: '2026-09-29T14:00:00.000Z',
   finishedAt: null,
   totalTimeSeconds: null,
+  crew: null,
 };
 
 /** Hunt Finished — "Les secrets de la BU", 9e on 11, 28:52. */
@@ -301,6 +302,7 @@ export const participationSecretsBU: Participation = {
   startedAt: '2026-09-11T10:00:00.000Z',
   finishedAt: '2026-09-11T10:28:52.000Z',
   totalTimeSeconds: 1732, // 28:52
+  crew: null,
 };
 
 /** Hunt finished — "Sur les pas de Colbert", 10e on 28, 47:18. */
@@ -312,6 +314,7 @@ export const participationColbert: Participation = {
   startedAt: '2026-08-28T09:00:00.000Z',
   finishedAt: '2026-08-28T09:47:18.000Z',
   totalTimeSeconds: 2838, // 47:18
+  crew: null,
 };
 
 export const participations: Participation[] = [
