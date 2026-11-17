@@ -23,6 +23,8 @@ type HuntsState =
   | { status: 'error' }
   | { status: 'ready'; participations: MyParticipation[]; bestRank: number | null };
 
+const MIN_SEAL_SLOTS = 8;
+
 const designerHint = 'crée ta première chasse, et tu deviens concepteur !';
 
 const row =
@@ -104,7 +106,9 @@ export function ProfilePage() {
   const finished = participations.filter(({ status }) => status === 'finished');
   const toFinish = participations.filter(
     ({ status }) => status !== 'finished' && status !== 'abandoned',
-  );
+  ).length;
+  // Whole rows of 4, and never fewer than the two rows of the mockup.
+  const slots = Math.max(MIN_SEAL_SLOTS, Math.ceil((finished.length + toFinish) / 4) * 4);
   const sealCount = profile?.sealCount ?? 0;
   const finishedLabel =
     finished.length > 1
@@ -208,8 +212,8 @@ export function ProfilePage() {
                 </span>
               </li>
             ))}
-            {toFinish.map((participation) => (
-              <li key={participation.id} className="flex flex-col items-center gap-1.5">
+            {Array.from({ length: slots - finished.length }, (_, index) => (
+              <li key={index} className="flex flex-col items-center gap-1.5">
                 <Seal size={isTablet ? 68 : 46} empty className="m-1.25 md:m-2" />
                 <span className="sr-only text-center text-[15px] font-semibold text-ink-faint md:not-sr-only">
                   à gagner
