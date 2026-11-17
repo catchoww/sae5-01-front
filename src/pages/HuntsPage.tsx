@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import sealImg from '../assets/illustrations/seal.webp';
+import shipImg from '../assets/illustrations/ship.webp';
 import { useProfile } from '../auth/useProfile';
 import { APP_NAME } from '../brand';
 import { WonObject } from '../components/game/Bag';
@@ -8,10 +9,13 @@ import { Difficulty } from '../components/game/Difficulty';
 import { PageTitle } from '../components/game/PageTitle';
 import { SegmentedProgress } from '../components/game/SegmentedProgress';
 import { BackIcon } from '../components/icons/BackIcon';
+import { Shore } from '../components/layout/Shore';
 import { Button } from '../components/ui/Button';
 import { hunts, participations, riddleProgress } from '../data/sample';
 import { formatDuration, participationProgress } from '../lib/exports';
 import type { HuntWithDisplay, Participation } from '../types/exports';
+
+const caveatLine = 'choisis, et file !';
 
 const difficultyLevel = { easy: 1, medium: 2, hard: 3 } as const;
 
@@ -192,13 +196,16 @@ export function HuntsPage() {
       <section className="mt-8 flex flex-col gap-3">
         <h2 className="text-label text-ink-soft uppercase">À découvrir</h2>
         {openHunts.length > 0 ? (
-          <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
-            {openHunts.map((hunt) => (
-              <li key={hunt.id}>
-                <OpenHuntCard hunt={hunt} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
+              {openHunts.map((hunt) => (
+                <li key={hunt.id}>
+                  <OpenHuntCard hunt={hunt} />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-center font-hand text-2xl text-sea md:hidden">{caveatLine}</p>
+          </>
         ) : (
           <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
             Pas une voile à l'horizon : aucune chasse n'est ouverte pour l'instant. Reviens bientôt,
@@ -206,6 +213,24 @@ export function HuntsPage() {
           </p>
         )}
       </section>
+
+      {openHunts.length > 0 && (
+        <Shore
+          illustration={
+            <img
+              src={shipImg}
+              alt=""
+              width={768}
+              height={788}
+              draggable={false}
+              className="h-44 w-auto select-none"
+            />
+          }
+          className="-mx-10 mt-auto -mb-6 pt-12 lg:-mx-20"
+        >
+          {caveatLine}
+        </Shore>
+      )}
     </div>
   );
 }
