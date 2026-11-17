@@ -8,17 +8,7 @@ import { Card } from '../ui/Card';
 import { Field } from '../ui/Field';
 import { Notice } from '../ui/Notice';
 import { crewErrorMessage } from './crewErrorMessage';
-
-const NAME_MAX_LENGTH = 50;
-
-function nameError(name: string): string | undefined {
-  if (name.trim() === '') {
-    return 'Donne un nom à ton équipage.';
-  }
-  return name.trim().length > NAME_MAX_LENGTH
-    ? `Le nom d'un équipage fait au plus ${NAME_MAX_LENGTH} caractères.`
-    : undefined;
-}
+import { crewNameError } from './crewNameError';
 
 export function CreateCrewForm({ onCreated }: { onCreated: (crew: Crew) => void }) {
   const [name, setName] = useState('');
@@ -31,7 +21,7 @@ export function CreateCrewForm({ onCreated }: { onCreated: (crew: Crew) => void 
     setName(event.target.value);
     setCreated(null);
     if (error) {
-      setError(nameError(event.target.value));
+      setError(crewNameError(event.target.value));
     }
   }
 
@@ -44,7 +34,7 @@ export function CreateCrewForm({ onCreated }: { onCreated: (crew: Crew) => void 
     const input = event.currentTarget.elements.namedItem('name') as HTMLInputElement;
     setFormError(null);
     setCreated(null);
-    const localError = nameError(name);
+    const localError = crewNameError(name);
     setError(localError);
     if (localError) {
       input.focus();
