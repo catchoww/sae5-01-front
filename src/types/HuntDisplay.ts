@@ -12,6 +12,8 @@ export interface HuntMockupExtras {
   difficulty: 'easy' | 'medium' | 'hard';
   /** zoned shown for the hunt's location */
   area: string;
+  /** Under the hunt's seal on the profile, where the full name does not fit. */
+  shortTitle: string;
 }
 
 export type HuntWithDisplay = Hunt & HuntMockupExtras;
