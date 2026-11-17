@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RiddleAnswer } from '../../types/exports';
 import { createQrDetector } from '../../utils/qrDetector';
 import { ScanIcon } from '../icons/ScanIcon';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/Notice';
 
-type Status = 'idle' | 'starting' | 'scanning' | 'denied' | 'unavailable';
+type Status = 'idle' | 'starting' | 'scanning' | 'checking' | 'denied' | 'unavailable';
 
 const SCAN_INTERVAL_MS = 250;
 
 type QrCodeAnswerProps = {
-  onAnswer: (answer: string) => boolean;
+  /** Resolves to false when the answer is refused. */
+  onAnswer: (answer: RiddleAnswer) => Promise<boolean>;
 };
 
 /**
@@ -40,7 +42,7 @@ export function QrCodeAnswer({ onAnswer }: QrCodeAnswerProps) {
 
   async function startScan() {
     const video = videoRef.current;
-    if (!video || status === 'starting' || status === 'scanning') {
+    if (!video || status === 'starting' || status === 'scanning' || status === 'checking') {
       return;
     }
     stopCamera();
@@ -64,22 +66,26 @@ export function QrCodeAnswer({ onAnswer }: QrCodeAnswerProps) {
       setStatus('scanning');
 
       const scanFrame = async () => {
+        let codes;
         try {
-          const [code] = await detector.detect(video);
-          if (!isCurrent()) {
-            return;
-          }
-          if (!code) {
-            timerRef.current = window.setTimeout(scanFrame, SCAN_INTERVAL_MS);
-            return;
-          }
-          stopCamera();
-          if (!onAnswer(code.rawValue)) {
-            setStatus('idle');
-          }
+          codes = await detector.detect(video);
         } catch {
           stopCamera();
           setStatus('unavailable');
+          return;
+        }
+        if (!isCurrent()) {
+          return;
+        }
+        const [code] = codes;
+        if (!code) {
+          timerRef.current = window.setTimeout(scanFrame, SCAN_INTERVAL_MS);
+          return;
+        }
+        stopCamera();
+        setStatus('checking');
+        if (!(await onAnswer({ token: code.rawValue }))) {
+          setStatus('idle');
         }
       };
       void scanFrame();
@@ -129,6 +135,7 @@ export function QrCodeAnswer({ onAnswer }: QrCodeAnswerProps) {
       <p role="status" className="text-sm font-semibold text-ink-soft">
         {status === 'starting' && 'Ouverture de la caméra…'}
         {status === 'scanning' && 'Vise le code : il se lit tout seul.'}
+        {status === 'checking' && 'Vérification du code…'}
         {(status === 'idle' || status === 'denied' || status === 'unavailable') &&
           'Le code est affiché sur le lieu de la halte.'}
       </p>
@@ -151,7 +158,7 @@ export function QrCodeAnswer({ onAnswer }: QrCodeAnswerProps) {
           Fermer la caméra
         </Button>
       ) : (
-        <Button variant="primary" onClick={startScan}>
+        <Button variant="primary" onClick={startScan} aria-disabled={status === 'checking'}>
           <ScanIcon className="size-6" />
           Scanner le code
         </Button>

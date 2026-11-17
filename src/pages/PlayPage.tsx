@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Redirect, useLocation, useParams } from 'wouter';
+import { ApiError } from '../api/client';
+import { fetchHuntParticipation, fetchParticipation, sendAnswer } from '../api/participations';
 import { APP_NAME } from '../brand';
 import { GameHeader } from '../components/game/GameHeader';
+import { GameLoadStatus } from '../components/game/GameLoadStatus';
 import { ChoiceAnswer } from '../components/riddle/ChoiceAnswer';
 import { FreeTextAnswer } from '../components/riddle/FreeTextAnswer';
 import { GeoAnswer } from '../components/riddle/GeoAnswer';
 import { QrCodeAnswer } from '../components/riddle/QrCodeAnswer';
 import { WrongAnswers } from '../components/riddle/WrongAnswers';
-import { attempts, hunts, participations, riddleProgress, riddlesByHunt } from '../data/sample';
-import { startSampleHalte, submitSampleAnswer } from '../data/samplePlay';
-import { formatDuration, participationProgress, toRoman } from '../lib/exports';
-import type { Attempt, RiddleType } from '../types/exports';
-import { NotFoundPage } from './NotFoundPage';
+import type { WrongAnswer } from '../components/riddle/WrongAnswers';
+import { Notice } from '../components/ui/Notice';
+import { formatDuration, toRoman } from '../lib/exports';
+import type { ParticipationDetail, RiddleAnswer, RiddleType } from '../types/exports';
 
 const typeLabels: Record<RiddleType, string> = {
   free_text: 'Saisie libre',
@@ -20,80 +22,124 @@ const typeLabels: Record<RiddleType, string> = {
   geo: 'Position',
 };
 
+type PlayState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'not-joined' }
+  | { status: 'ready'; huntName: string; detail: ParticipationDetail; loadedAt: number };
+
+async function loadParticipation(huntId: number, signal: AbortSignal): Promise<PlayState> {
+  const participation = await fetchHuntParticipation(huntId, signal);
+  if (!participation) {
+    return { status: 'not-joined' };
+  }
+  const detail = await fetchParticipation(participation.id, signal);
+  return {
+    status: 'ready',
+    huntName: participation.treasureHunt.name,
+    detail,
+    loadedAt: Date.now(),
+  };
+}
+
 /**
- * The halte being played: its riddle, the way to answer it for its type and
- * the wrong answers piled up with their penalty. The next halte is never
- * named nor placed.
+ * The halte being played, loaded from the API: its riddle, the way to answer
+ * it for its type and the wrong answers piled up with their penalty. The next
+ * halte is never named nor placed. Without a running riddle the player goes
+ * back to the ready screen, or to the result once the hunt is over.
  *
  * @example
  * <Route path="/hunts/:id/play" component={PlayPage} />
  */
 export function PlayPage() {
   const { id } = useParams<'/hunts/:id/play'>();
+  const huntId = Number(id);
   const [, navigate] = useLocation();
-  const hunt = hunts.find((candidate) => candidate.id === Number(id));
-  const riddles = hunt ? [...(riddlesByHunt[hunt.id] ?? [])].sort((a, b) => a.order - b.order) : [];
-  const joined = participations.find((candidate) => candidate.huntId === hunt?.id);
-  const solved = joined ? participationProgress(joined, riddleProgress).solved : 0;
-  const over = joined?.status === 'finished' || joined?.status === 'abandoned';
-  const riddle = over ? undefined : riddles[solved];
+  const [state, setState] = useState<PlayState>({ status: 'loading' });
+  // Bumped by "Réessayer", and after a 409, to run the loading effect again.
+  const [attempt, setAttempt] = useState(0);
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([]);
+  const [addedPenalties, setAddedPenalties] = useState(0);
+  const [sendFailed, setSendFailed] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
-  const [halte] = useState(() => (hunt && riddle ? startSampleHalte(hunt.id, riddle) : null));
-  const [openedAt] = useState(() => Date.now());
-  const [now, setNow] = useState(openedAt);
-  const [wrongAnswers, setWrongAnswers] = useState<Attempt[]>(() =>
-    attempts.filter(
-      (attempt) => attempt.riddleProgressId === halte?.progress.id && !attempt.correct,
-    ),
-  );
+  useEffect(() => {
+    const controller = new AbortController();
+    loadParticipation(huntId, controller.signal).then(setState, () => {
+      if (!controller.signal.aborted) {
+        setState({ status: 'error' });
+      }
+    });
+    return () => controller.abort();
+  }, [huntId, attempt]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
-  if (!hunt) {
-    return <NotFoundPage />;
+  function reload() {
+    setState({ status: 'loading' });
+    setWrongAnswers([]);
+    setAddedPenalties(0);
+    setSendFailed(false);
+    setAttempt((current) => current + 1);
   }
-  if (joined?.status === 'abandoned') {
+
+  if (state.status === 'loading' || state.status === 'error') {
+    return (
+      <GameLoadStatus
+        failed={state.status === 'error'}
+        onRetry={reload}
+        className="surface-paper"
+      />
+    );
+  }
+  if (state.status === 'not-joined') {
+    return <Redirect to={`/hunts/${huntId}`} replace />;
+  }
+
+  const { huntName, detail, loadedAt } = state;
+  if (detail.status === 'abandoned') {
     return <Redirect to="/my-hunts" replace />;
   }
-  if (!riddle || !halte) {
-    return <Redirect to={`/hunts/${hunt.id}/result`} replace />;
+  if (detail.status === 'finished') {
+    return <Redirect to={`/hunts/${huntId}/result`} replace />;
+  }
+  const riddle = detail.currentRiddle;
+  if (!riddle) {
+    return <Redirect to={`/hunts/${huntId}/ready`} replace />;
   }
 
-  const isLast = solved === riddles.length - 1;
-  const numeral = toRoman(solved + 1);
-  const spentSeconds = Math.floor((now - openedAt) / 1000);
+  const numeral = toRoman(riddle.order);
+  // Counted from the API's reading rather than from unlockedAt: the phone's clock may be off.
   const elapsedSeconds =
-    participationProgress(halte.participation, riddleProgress).elapsedSeconds + spentSeconds;
+    detail.elapsedSeconds + addedPenalties + Math.max(0, Math.floor((now - loadedAt) / 1000));
 
-  function submit(answer: string): boolean {
-    if (!halte || !riddle) {
-      return false;
+  async function submit(answer: RiddleAnswer): Promise<boolean> {
+    setSendFailed(false);
+    try {
+      const result = await sendAnswer(detail.id, answer);
+      if (result.correct) {
+        navigate(`/hunts/${huntId}/${result.finished ? 'result' : 'ready'}`);
+        return true;
+      }
+      setWrongAnswers((current) => [...current, { answer, sentAt: new Date() }]);
+      setAddedPenalties((current) => current + result.penaltyAdded);
+    } catch (error) {
+      // No riddle runs any more, from another tab or device: the reload redirects.
+      if (error instanceof ApiError && error.status === 409) {
+        reload();
+      } else {
+        setSendFailed(true);
+      }
     }
-    const correct = submitSampleAnswer(
-      halte,
-      riddle,
-      answer,
-      Math.floor((Date.now() - openedAt) / 1000),
-      isLast,
-    );
-    if (correct) {
-      navigate(`/hunts/${hunt?.id}/${isLast ? 'result' : 'ready'}`);
-    } else {
-      setWrongAnswers(
-        attempts.filter(
-          (attempt) => attempt.riddleProgressId === halte.progress.id && !attempt.correct,
-        ),
-      );
-    }
-    return correct;
+    return false;
   }
 
   return (
     <main className="relative h-dvh overflow-hidden surface-paper">
-      <title>{`Halte ${numeral} · ${hunt.name} · ${APP_NAME}`}</title>
+      <title>{`Halte ${numeral} · ${huntName} · ${APP_NAME}`}</title>
 
       <p className="absolute inset-x-0 top-1/3 px-4 text-center font-hand text-2xl text-ink-soft lg:left-1/3">
         la carte réelle arrive bientôt
@@ -101,10 +147,10 @@ export function PlayPage() {
 
       <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-10 md:inset-x-8 md:top-8 lg:right-auto lg:left-10 lg:w-120">
         <GameHeader
-          huntName={hunt.name}
-          stepsTotal={riddles.length}
-          stepCurrent={solved + 1}
-          bagCount={solved}
+          huntName={huntName}
+          stepsTotal={detail.totalRiddles}
+          stepCurrent={riddle.order}
+          bagCount={riddle.order - 1}
           time={formatDuration(elapsedSeconds)}
         />
       </div>
@@ -126,7 +172,13 @@ export function PlayPage() {
         {riddle.type === 'qr_code' && <QrCodeAnswer onAnswer={submit} />}
         {riddle.type === 'geo' && <GeoAnswer riddle={riddle} onAnswer={submit} />}
 
-        <WrongAnswers riddle={riddle} attempts={wrongAnswers} />
+        {sendFailed && (
+          <Notice variant="error" role="alert" className="mt-3">
+            Ta réponse n’est pas partie. Vérifie ta connexion et réessaie.
+          </Notice>
+        )}
+
+        <WrongAnswers riddle={riddle} answers={wrongAnswers} />
       </section>
     </main>
   );
