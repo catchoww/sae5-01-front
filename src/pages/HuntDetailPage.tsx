@@ -17,7 +17,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
 import { Tag } from '../components/ui/Tag';
-import { difficultyLevel, formatDuration, sealLetter } from '../lib/exports';
+import { difficultyLevel, formatDuration, huntEmblem, sealLetter } from '../lib/exports';
 import type { PublishedHunt } from '../types/exports';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -94,6 +94,7 @@ export function HuntDetailPage() {
   const { hunt } = state;
   const leaderboardHref = `/hunts/${hunt.id}/leaderboard`;
   const letter = sealLetter(hunt.name);
+  const emblem = huntEmblem(hunt.emblem);
   const haltesCount = hunt.stats.riddlesCount;
   const record = hunt.stats.record === null ? '—' : formatDuration(hunt.stats.record);
   const stats = [
@@ -113,7 +114,7 @@ export function HuntDetailPage() {
               Classement
             </Chip>
           </div>
-          <HuntScene className="h-full" />
+          <HuntScene emblem={emblem} className="h-full" />
           <Wave className="absolute inset-x-0 bottom-0 h-5.5 w-full" />
         </header>
 
@@ -123,7 +124,10 @@ export function HuntDetailPage() {
 
         <div className="flex flex-1 flex-col gap-6 px-4 pt-6 md:px-0 md:pt-0 lg:flex-row lg:gap-13">
           <div className="hidden md:block md:h-90 lg:aspect-[5/6] lg:h-auto lg:w-[43%] lg:shrink-0">
-            <HuntScene className="h-full rounded-card border-3 border-ink surface-sea shadow-sticker" />
+            <HuntScene
+              emblem={emblem}
+              className="h-full rounded-card border-3 border-ink surface-sea shadow-sticker"
+            />
           </div>
 
           <div className="flex flex-1 flex-col gap-5 md:gap-6">
