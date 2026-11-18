@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { fetchLeaderboard } from '../api/leaderboard';
 import { fetchMyParticipations } from '../api/participations';
 import { signOut } from '../auth/session';
 import { useProfile } from '../auth/useProfile';
+import { useSession } from '../auth/useSession';
 import { APP_NAME } from '../brand';
 import { Seal } from '../components/game/Seal';
 import { BackIcon } from '../components/icons/BackIcon';
@@ -13,6 +14,7 @@ import { LogoutIcon } from '../components/icons/LogoutIcon';
 import { PencilIcon } from '../components/icons/PencilIcon';
 import { UserIcon } from '../components/icons/UserIcon';
 import { Wave } from '../components/layout/Wave';
+import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -23,6 +25,8 @@ type HuntsState =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'ready'; participations: MyParticipation[] };
+
+const CREATOR_URL = import.meta.env.VITE_CREATOR_URL;
 
 const MIN_SEAL_SLOTS = 8;
 
@@ -96,6 +100,9 @@ async function bestRankOf(
  */
 export function ProfilePage() {
   const [, navigate] = useLocation();
+  const session = useSession();
+  const isDesigner = session?.roles.includes('ROLE_CREATOR') ?? false;
+  const creatorHintId = useId();
   const profileState = useProfile();
   const isTablet = useMediaQuery('(min-width: 48rem)');
   const [hunts, setHunts] = useState<HuntsState>({ status: 'loading' });
@@ -276,6 +283,15 @@ export function ProfilePage() {
           Mes informations
           <BackIcon className="ml-auto size-5 shrink-0 rotate-180" />
         </button>
+        <div className="flex flex-col gap-1.5">
+          <Button variant="paper" href={CREATOR_URL} outsideApp aria-describedby={creatorHintId}>
+            {isDesigner ? 'Espace concepteur' : 'Créer une chasse'}
+          </Button>
+          <p id={creatorHintId} className="text-sm text-ink-soft">
+            L’espace concepteur te redemande de te connecter, avec la même adresse et le même mot de
+            passe.
+          </p>
+        </div>
         <button
           type="button"
           onClick={handleSignOut}
