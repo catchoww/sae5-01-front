@@ -1,58 +1,117 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Redirect, useLocation, useParams } from 'wouter';
+import { ApiError } from '../api/client';
+import {
+  abandonParticipation,
+  fetchHuntParticipation,
+  startNextRiddle,
+} from '../api/participations';
 import bagImg from '../assets/illustrations/bag.webp';
 import { APP_NAME } from '../brand';
 import { BagObjectImage } from '../components/game/BagObjectImage';
 import { GameHeader } from '../components/game/GameHeader';
+import { GameLoadStatus } from '../components/game/GameLoadStatus';
 import { IslandMap } from '../components/game/IslandMap';
 import { AbandonConfirm } from '../components/hunt/AbandonConfirm';
 import { Button } from '../components/ui/Button';
-import { hunts, participations, riddleProgress } from '../data/sample';
-import { abandonSampleHunt } from '../data/samplePlay';
+import { Notice } from '../components/ui/Notice';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { bagObject, formatDuration, participationProgress, toRoman } from '../lib/exports';
-import { NotFoundPage } from './NotFoundPage';
+import { bagObject, formatDuration, toRoman } from '../lib/exports';
+import type { MyParticipation } from '../types/exports';
 
-const notStarted = { stepCurrent: 1, solved: 0, elapsedSeconds: 0 };
+type ReadyState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; participation: MyParticipation | null };
 
 /**
  * Pause between two haltes: the island with what has been crossed, and the
- * button that starts the next halte. The clock does not run here. From lg:
- * up the panel sits on the right of the whole island. « Abandonner la chasse »
- * asks for a confirmation in the panel first.
+ * button that opens the next halte through the API. The clock does not run
+ * here. From lg: up the panel sits on the right of the whole island.
+ * « Abandonner la chasse » asks for a confirmation in the panel first.
  *
  * @example
  * <Route path="/hunts/:id/ready" component={ReadyPage} />
  */
 export function ReadyPage() {
   const { id } = useParams<'/hunts/:id/ready'>();
+  const huntId = Number(id);
   const isTablet = useMediaQuery('(min-width: 48rem)');
   const isDesktop = useMediaQuery('(min-width: 64rem)');
   const [, navigate] = useLocation();
+  const [state, setState] = useState<ReadyState>({ status: 'loading' });
+  // Bumped by "Réessayer" to run the loading effect again.
+  const [attempt, setAttempt] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
   const [confirmingAbandon, setConfirmingAbandon] = useState(false);
   const [focusAbandon, setFocusAbandon] = useState(false);
-  const hunt = hunts.find((candidate) => candidate.id === Number(id));
 
-  if (!hunt) {
-    return <NotFoundPage />;
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchHuntParticipation(huntId, controller.signal).then(
+      (participation) => setState({ status: 'ready', participation }),
+      () => {
+        if (!controller.signal.aborted) {
+          setState({ status: 'error' });
+        }
+      },
+    );
+    return () => controller.abort();
+  }, [huntId, attempt]);
+
+  function retry() {
+    setState({ status: 'loading' });
+    setAttempt((current) => current + 1);
   }
 
-  const participation = participations.find((candidate) => candidate.huntId === hunt.id);
-  if (participation?.status === 'finished') {
-    return <Redirect to={`/hunts/${hunt.id}/leaderboard`} replace />;
+  if (state.status !== 'ready') {
+    return <GameLoadStatus failed={state.status === 'error'} onRetry={retry} className="bg-sea" />;
   }
-  if (participation?.status === 'abandoned') {
+
+  const { participation } = state;
+  if (!participation) {
+    return <Redirect to={`/hunts/${huntId}`} replace />;
+  }
+  if (participation.status === 'finished') {
+    return <Redirect to={`/hunts/${huntId}/leaderboard`} replace />;
+  }
+  if (participation.status === 'abandoned') {
     return <Redirect to="/my-hunts" replace />;
   }
+  if (participation.status === 'in_progress') {
+    return <Redirect to={`/hunts/${huntId}/play`} replace />;
+  }
 
-  const { stepCurrent, solved, elapsedSeconds } = participation
-    ? participationProgress(participation, riddleProgress)
-    : notStarted;
+  const hunt = participation.treasureHunt;
+  // Registered or paused: every riddle unlocked so far is solved.
+  const solved = participation.currentRiddleNumber;
+  const stepCurrent = solved + 1;
   const halte = toRoman(stepCurrent);
-  const total = hunt.stats.riddlesCount;
+  const total = participation.totalRiddles;
 
-  async function abandon(huntId: number) {
-    await abandonSampleHunt(huntId);
+  async function start(participationId: number) {
+    if (starting) {
+      return;
+    }
+    setStarting(true);
+    setStartFailed(false);
+    try {
+      await startNextRiddle(participationId);
+      navigate(`/hunts/${huntId}/play`);
+    } catch (error) {
+      // A riddle already runs, or the hunt is over: the riddle screen redirects to the right place.
+      if (error instanceof ApiError && error.status === 409) {
+        navigate(`/hunts/${huntId}/play`);
+        return;
+      }
+      setStartFailed(true);
+      setStarting(false);
+    }
+  }
+
+  async function abandon(participationId: number) {
+    await abandonParticipation(participationId);
     navigate('/my-hunts');
   }
 
@@ -81,7 +140,7 @@ export function ReadyPage() {
           stepsTotal={total}
           stepCurrent={stepCurrent}
           bagCount={solved}
-          time={formatDuration(elapsedSeconds)}
+          time={formatDuration(participation.elapsedSeconds)}
           paused
         />
       </div>
@@ -118,14 +177,24 @@ export function ReadyPage() {
         {confirmingAbandon ? (
           <AbandonConfirm
             huntName={hunt.name}
-            onConfirm={() => abandon(hunt.id)}
+            onConfirm={() => abandon(participation.id)}
             onCancel={cancelAbandon}
             className="mt-4 md:mt-6"
           />
         ) : (
           <>
-            <Button variant="primary" href={`/hunts/${hunt.id}/play`} className="mt-4 md:mt-6">
-              Démarrer la halte {halte}
+            {startFailed && (
+              <Notice variant="error" role="alert" className="mt-4 md:mt-6">
+                Impossible d’ouvrir la halte. Vérifie ta connexion et réessaie.
+              </Notice>
+            )}
+            <Button
+              variant="primary"
+              onClick={() => start(participation.id)}
+              aria-disabled={starting}
+              className="mt-4 md:mt-6"
+            >
+              {starting ? 'Ouverture…' : `Démarrer la halte ${halte}`}
             </Button>
             <div className="mt-1 flex flex-wrap justify-center gap-x-6">
               <Link
@@ -134,16 +203,14 @@ export function ReadyPage() {
               >
                 Je reviendrai plus tard
               </Link>
-              {participation && (
-                <button
-                  type="button"
-                  onClick={() => setConfirmingAbandon(true)}
-                  autoFocus={focusAbandon}
-                  className="flex min-h-11 items-center text-sm font-semibold text-vermilion"
-                >
-                  Abandonner la chasse
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setConfirmingAbandon(true)}
+                autoFocus={focusAbandon}
+                className="flex min-h-11 items-center text-sm font-semibold text-vermilion"
+              >
+                Abandonner la chasse
+              </button>
             </div>
           </>
         )}

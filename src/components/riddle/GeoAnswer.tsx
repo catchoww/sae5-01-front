@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { GeoRiddle } from '../../types/exports';
+import type { RiddleAnswer, RunningGeoRiddle } from '../../types/exports';
 import { FlagIcon } from '../icons/FlagIcon';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/Notice';
@@ -7,13 +7,14 @@ import { Notice } from '../ui/Notice';
 type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
 
 type GeoAnswerProps = {
-  riddle: GeoRiddle;
-  onAnswer: (answer: string) => boolean;
+  riddle: RunningGeoRiddle;
+  /** Resolves to false when the answer is refused. */
+  onAnswer: (answer: RiddleAnswer) => Promise<boolean>;
 };
 
 /**
- * « Je suis arrivé ! » sends the current position as "latitude,longitude";
- * the server checks that it is within the radius of the halte.
+ * « Je suis arrivé ! » sends the current position; the server checks that it
+ * is within the radius of the halte.
  *
  * @example
  * <GeoAnswer riddle={riddle} onAnswer={submit} />
@@ -31,8 +32,8 @@ export function GeoAnswer({ riddle, onAnswer }: GeoAnswerProps) {
     }
     setStatus('locating');
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (!onAnswer(`${coords.latitude},${coords.longitude}`)) {
+      async ({ coords }) => {
+        if (!(await onAnswer({ latitude: coords.latitude, longitude: coords.longitude }))) {
           setStatus('idle');
         }
       },
