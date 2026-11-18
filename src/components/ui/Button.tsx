@@ -28,6 +28,8 @@ type ButtonAsButton = CommonProps &
 type ButtonAsLink = CommonProps &
   AnchorHTMLAttributes<HTMLAnchorElement> & {
     href: string;
+    /** A page of the same address that the app does not serve, such as the back office. */
+    outsideApp?: boolean;
   };
 
 type ButtonProps = ButtonAsButton | ButtonAsLink;
@@ -37,19 +39,21 @@ const EXTERNAL_URL = /^[a-z][a-z\d+.-]*:/i;
 
 /**
  * Sticker button. Renders a `<button>`, or a link when `href` is set: a
- * router link for an app route, a plain `<a>` for an absolute URL.
+ * router link for an app route, a plain `<a>` for an absolute URL or a page
+ * outside the app, which the browser then loads in full.
  *
  * @example
  * <Button variant="primary">Valider</Button>
  * <Button variant="danger" onClick={handleDelete}>Supprimer</Button>
  * <Button variant="paper" href="/profile">Voir le profil</Button>
+ * <Button variant="paper" href="/creator" outsideApp>Espace concepteur</Button>
  */
 export function Button({ variant, children, className, ...props }: ButtonProps) {
   const classes = [base, variants[variant], className].filter(Boolean).join(' ');
 
   if (props.href !== undefined) {
-    const linkProps = props as Omit<ButtonAsLink, keyof CommonProps>;
-    if (EXTERNAL_URL.test(linkProps.href)) {
+    const { outsideApp, ...linkProps } = props as Omit<ButtonAsLink, keyof CommonProps>;
+    if (outsideApp || EXTERNAL_URL.test(linkProps.href)) {
       return (
         <a className={classes} {...linkProps}>
           {children}
