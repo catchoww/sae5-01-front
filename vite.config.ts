@@ -17,7 +17,11 @@ function phoneCertificate() {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const env = loadEnv(mode, process.cwd(), ['VITE_', 'BACK_']);
+  // The API and the back office answer on the app's address, as behind the nginx of the image.
+  // The Host header is kept, so the back's redirects stay on this address.
+  const toBack = { target: env.BACK_URL, changeOrigin: false, xfwd: true };
+  const backProxy = { '/api': toBack, '/creator': toBack };
 
   return {
     server: {
@@ -53,6 +57,8 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           navigateFallback: 'index.html',
+          // The back office pages are Symfony's: the service worker must not answer them with the app.
+          navigateFallbackDenylist: [/^\/api/, /^\/creator/],
           globPatterns: [
             '**/*.{js,css,html}',
             '**/*.{svg,png,webp,jpg,jpeg}',

@@ -1,24 +1,26 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { ChoiceRiddle } from '../../types/exports';
+import type { RiddleAnswer, RunningChoiceRiddle } from '../../types/exports';
 import { Button } from '../ui/Button';
 import { ChoiceSticker } from '../ui/ChoiceSticker';
 
 type ChoiceAnswerProps = {
-  riddle: ChoiceRiddle;
-  onAnswer: (answer: string) => boolean;
+  riddle: RunningChoiceRiddle;
+  /** Resolves to false when the answer is refused. */
+  onAnswer: (answer: RiddleAnswer) => Promise<boolean>;
 };
 
 /**
  * One sticker per choice: radio buttons when a single choice is right,
- * checkboxes when several are. The answer sent is the sorted ids of the
- * ticked choices, unticked after a wrong answer.
+ * checkboxes when several are. The answer sent is the ids of the ticked
+ * choices, unticked after a wrong answer.
  *
  * @example
  * <ChoiceAnswer riddle={riddle} onAnswer={submit} />
  */
 export function ChoiceAnswer({ riddle, onAnswer }: ChoiceAnswerProps) {
   const [ticked, setTicked] = useState<string[]>([]);
+  const [sending, setSending] = useState(false);
   const multiple = riddle.multipleAnswers;
 
   function toggle(choiceId: string) {
@@ -31,13 +33,15 @@ export function ChoiceAnswer({ riddle, onAnswer }: ChoiceAnswerProps) {
     );
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (ticked.length === 0) {
+    if (sending || ticked.length === 0) {
       return;
     }
-    if (!onAnswer([...ticked].sort().join(','))) {
+    setSending(true);
+    if (!(await onAnswer({ choiceIds: ticked }))) {
       setTicked([]);
+      setSending(false);
     }
   }
 
@@ -60,7 +64,7 @@ export function ChoiceAnswer({ riddle, onAnswer }: ChoiceAnswerProps) {
           </ChoiceSticker>
         ))}
       </fieldset>
-      <Button variant="primary" type="submit" aria-disabled={ticked.length === 0}>
+      <Button variant="primary" type="submit" aria-disabled={sending || ticked.length === 0}>
         Valider !
       </Button>
     </form>

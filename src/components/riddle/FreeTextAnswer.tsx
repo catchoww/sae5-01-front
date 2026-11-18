@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import type { RiddleAnswer } from '../../types/exports';
 import { Button } from '../ui/Button';
 
 type FreeTextAnswerProps = {
-  onAnswer: (answer: string) => boolean;
+  /** Resolves to false when the answer is refused. */
+  onAnswer: (answer: RiddleAnswer) => Promise<boolean>;
 };
 
 /**
@@ -14,14 +16,17 @@ type FreeTextAnswerProps = {
  */
 export function FreeTextAnswer({ onAnswer }: FreeTextAnswerProps) {
   const [answer, setAnswer] = useState('');
+  const [sending, setSending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (answer.trim() === '') {
+    if (sending || answer.trim() === '') {
       return;
     }
-    if (!onAnswer(answer)) {
+    setSending(true);
+    if (!(await onAnswer({ text: answer }))) {
       setAnswer('');
+      setSending(false);
     }
   }
 
@@ -34,7 +39,7 @@ export function FreeTextAnswer({ onAnswer }: FreeTextAnswerProps) {
         autoComplete="off"
         className="min-h-13 min-w-0 flex-1 rounded-field border-3 border-ink bg-paper px-3.5 py-3 text-lg font-medium"
       />
-      <Button variant="primary" type="submit" className="shrink-0">
+      <Button variant="primary" type="submit" aria-disabled={sending} className="shrink-0">
         Valider !
       </Button>
     </form>

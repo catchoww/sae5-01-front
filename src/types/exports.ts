@@ -9,3 +9,4 @@ export * from './Attempt';
 export * from './Leaderboard';
 export * from './Crew';
 export * from './MyParticipation';
+export * from './ParticipationDetail';
