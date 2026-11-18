@@ -1,7 +1,8 @@
 import chestImg from '../../assets/illustrations/chest.webp';
-import towerEmblemImg from '../../assets/illustrations/tower-emblem.webp';
 
 type HuntSceneProps = {
+  /** Illustration of the hunt's emblem, from `huntEmblem`. */
+  emblem: string;
   className?: string;
 };
 
@@ -10,9 +11,9 @@ type HuntSceneProps = {
  * frame come from the caller through className.
  *
  * @example
- * <HuntScene className="h-56 surface-sea" />
+ * <HuntScene emblem={huntEmblem(hunt.emblem)} className="h-56 surface-sea" />
  */
-export function HuntScene({ className = '' }: HuntSceneProps) {
+export function HuntScene({ emblem, className = '' }: HuntSceneProps) {
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
       <img
@@ -24,7 +25,7 @@ export function HuntScene({ className = '' }: HuntSceneProps) {
         className="h-2/3 w-auto max-w-4/5 select-none"
       />
       <img
-        src={towerEmblemImg}
+        src={emblem}
         alt=""
         width={268}
         height={268}
