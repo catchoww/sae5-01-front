@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
-@theme {
+/* static: every variable is emitted, even unused by a class, since the map reads the palette in JS. */
+@theme static {
   --color-*: initial;
   --shadow-*: initial;
   --radius-*: initial;
