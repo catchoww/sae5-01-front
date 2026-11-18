@@ -106,6 +106,7 @@ a `.env.local` file, which Git ignores.
 | Variable              | Default                 | Use                                                     |
 | --------------------- | ----------------------- | ------------------------------------------------------- |
 | `VITE_API_URL`        | `/api`                  | address of the API, `/api` included                     |
+| `VITE_CREATOR_URL`    | `/creator`              | the designers' back office, opened from the profile     |
 | `VITE_APP_NAME`       | `Chasse au Trésor`      | name of the app and of the PWA                          |
 | `VITE_APP_SHORT_NAME` | `Chasse`                | name under the icon of the installed app                |
 | `BACK_URL`            | `http://localhost:8000` | the back the dev server passes `/api` and `/creator` to |
