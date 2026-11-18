@@ -234,6 +234,36 @@
     320px auto;
 }
 
+/*
+ * A sea area cut along the waves of Wave, so the paper shows between them.
+ * One 64 × 22 px wave per tile; the cut runs 2 px past the ink line, under it.
+ */
+@utility wave-edge-bottom {
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='22'%3E%3Cpath d='M0 0V12q16-12 32 0t32 0V0Z'/%3E%3C/svg%3E"),
+    linear-gradient(#000 0 0);
+  mask-size:
+    64px 22px,
+    100% calc(100% - 21px);
+  mask-position:
+    left bottom,
+    left top;
+  mask-repeat: repeat-x, no-repeat;
+}
+
+@utility wave-edge-top {
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='22'%3E%3Cpath d='M0 22V8q16-12 32 0t32 0V22Z'/%3E%3C/svg%3E"),
+    linear-gradient(#000 0 0);
+  mask-size:
+    64px 22px,
+    100% calc(100% - 21px);
+  mask-position:
+    left top,
+    left bottom;
+  mask-repeat: repeat-x, no-repeat;
+}
+
 @utility surface-wood {
   --focus-ring: var(--color-gold);
   background-color: var(--color-wood);
