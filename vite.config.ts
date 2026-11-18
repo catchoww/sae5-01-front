@@ -25,10 +25,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     server: {
-      // With VITE_API_URL=/api the browser only talks to the dev server: no CORS, no mixed content.
-      proxy: { '/api': 'http://localhost:8000' },
+      proxy: backProxy,
       ...(mode === 'phone' && { host: true, https: phoneCertificate() }),
     },
+    preview: { proxy: backProxy },
     plugins: [
       react(),
       tailwindcss(),

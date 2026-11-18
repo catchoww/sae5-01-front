@@ -114,9 +114,6 @@ a `.env.local` file, which Git ignores.
 The `VITE_` variables are written into the JavaScript at build time: changing one means restarting
 `npm run dev` or building again.
 
-`npm run dev:phone` also reads `.env.phone`, which sets `VITE_API_URL` to `/api`: the dev server
-forwards `/api` to `http://localhost:8000`. The Docker build does not read it.
-
 ## Scripts
 
 | Command                | What it does                                                      |
@@ -200,8 +197,8 @@ means the argument name is misspelled.
 
 Scanning a QR code and sending a position need the camera and the geolocation, which a browser
 only gives to a page served over HTTPS (or from `localhost`). `npm run dev:phone` serves the app
-over HTTPS on the local network, and forwards `/api` to the back: the phone only talks to the
-computer's dev server, so the back needs no change.
+over HTTPS on the local network. Like `npm run dev`, it passes `/api` and `/creator` to the back:
+the phone only talks to the computer's dev server, so the back needs no change.
 
 The computer and the phone are on the same Wi-Fi. Once:
 
