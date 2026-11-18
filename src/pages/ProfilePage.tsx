@@ -175,7 +175,7 @@ export function ProfilePage() {
         aria-label="Ton profil"
         className="md:overflow-hidden md:rounded-card md:border-3 md:border-ink md:bg-cream md:shadow-sticker"
       >
-        <header className="relative flex items-center gap-3.5 surface-sea px-4 pt-[calc(env(safe-area-inset-top)+3rem)] pr-16 pb-12 md:gap-5 md:px-6 md:pt-8 md:pb-13">
+        <header className="relative flex items-center gap-3.5 surface-sea wave-edge-bottom px-4 pt-[calc(env(safe-area-inset-top)+3rem)] pr-16 pb-12 md:gap-5 md:px-6 md:pt-8 md:pb-13">
           <span
             aria-hidden="true"
             className="grid size-18.5 shrink-0 place-items-center rounded-full border-3 border-ink bg-gold font-display text-3xl shadow-sticker md:size-23 md:text-4xl"
@@ -191,7 +191,7 @@ export function ProfilePage() {
               Joueur · {finishedLabel}
             </p>
           </div>
-          <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full" />
+          <Wave className="absolute inset-x-0 bottom-0 h-5.5 w-full" />
         </header>
 
         <ul
