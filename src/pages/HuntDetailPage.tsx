@@ -103,7 +103,7 @@ export function HuntDetailPage() {
   return (
     <AppLayout hideTabBarOnPhones>
       <div className="-mx-4 -mt-11 flex flex-1 flex-col md:mx-0 md:mt-0">
-        <header className="relative h-56 surface-sea md:hidden">
+        <header className="relative h-56 surface-sea wave-edge-bottom md:hidden">
           <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-10 flex items-center justify-between">
             <BackLink href="/hunts">Toutes les chasses</BackLink>
             <Chip href={leaderboardHref}>
@@ -112,7 +112,7 @@ export function HuntDetailPage() {
             </Chip>
           </div>
           <HuntScene className="h-full" />
-          <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full" />
+          <Wave className="absolute inset-x-0 bottom-0 h-5.5 w-full" />
         </header>
 
         <div className="hidden pb-5 md:block">

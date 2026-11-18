@@ -8,7 +8,6 @@ import type {
   FreeTextRiddle,
   GeoRiddle,
   HuntWithDisplay,
-  LeaderboardEntry,
   Participation,
   Player,
   QrCodeRiddle,
@@ -393,77 +392,3 @@ export const attempts: Attempt[] = [
     submittedAt: '2026-09-29T14:18:30.000Z',
   },
 ];
-
-/* -------------------------------------------------------------------------- */
-/* Leaderboard — "Le trésor du bâtiment M", 9 sur 11 terminé                   */
-
-/**
- * The mockups show crew nicknames (Les Écumeurs, Quart de Nuit…), which the
- * MCD does not have: players are shown as first name and last-name initial.
- * The current player is 4th, just off the podium.
- */
-const leaderboardPlayers: Player[] = [
-  { id: 101, firstName: 'Léa', lastName: 'Fournier' },
-  { id: 102, firstName: 'Hugo', lastName: 'Bernard' },
-  { id: 103, firstName: 'Inès', lastName: 'Moreau' },
-  currentPlayer,
-  { id: 105, firstName: 'Chloé', lastName: 'Lambert' },
-  { id: 106, firstName: 'Louis', lastName: 'Garnier' },
-  { id: 107, firstName: 'Manon', lastName: 'Petit' },
-];
-
-export const leaderboardBatimentM: LeaderboardEntry[] = [
-  {
-    rank: 1,
-    huntId: batimentM.id,
-    participationId: 2001,
-    player: leaderboardPlayers[0],
-    totalTimeSeconds: 1265,
-  }, // 21:05
-  {
-    rank: 2,
-    huntId: batimentM.id,
-    participationId: 2002,
-    player: leaderboardPlayers[1],
-    totalTimeSeconds: 1311,
-  }, // 21:51
-  {
-    rank: 3,
-    huntId: batimentM.id,
-    participationId: 2003,
-    player: leaderboardPlayers[2],
-    totalTimeSeconds: 1459,
-  }, // 24:19
-  {
-    rank: 4,
-    huntId: batimentM.id,
-    participationId: 2004,
-    player: leaderboardPlayers[3],
-    totalTimeSeconds: 1852,
-  }, // 30:52
-  {
-    rank: 5,
-    huntId: batimentM.id,
-    participationId: 2005,
-    player: leaderboardPlayers[4],
-    totalTimeSeconds: 2020,
-  }, // 33:40
-  {
-    rank: 6,
-    huntId: batimentM.id,
-    participationId: 2006,
-    player: leaderboardPlayers[5],
-    totalTimeSeconds: 2291,
-  }, // 38:11
-  {
-    rank: 7,
-    huntId: batimentM.id,
-    participationId: 2007,
-    player: leaderboardPlayers[6],
-    totalTimeSeconds: 2945,
-  }, // 49:05
-];
-
-export const leaderboardsByHunt: Record<number, LeaderboardEntry[]> = {
-  [batimentM.id]: leaderboardBatimentM,
-};

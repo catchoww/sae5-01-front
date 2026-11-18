@@ -29,7 +29,7 @@ export function AuthLayout({
   return (
     <div className="flex min-h-dvh flex-col surface-paper lg:flex-row">
       <div
-        className={`relative shrink-0 surface-sea lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-1/2 lg:items-center lg:justify-center ${seaClassName}`}
+        className={`relative shrink-0 surface-sea max-lg:wave-edge-bottom lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-1/2 lg:items-center lg:justify-center ${seaClassName}`}
       >
         <IconButton
           href="/"
@@ -40,7 +40,7 @@ export function AuthLayout({
         </IconButton>
         <SoundToggle className="absolute top-[calc(env(safe-area-inset-top)+1rem)] left-17 z-20" />
         {illustration}
-        <Wave className="absolute inset-x-0 -bottom-px h-5.5 w-full lg:hidden" />
+        <Wave className="absolute inset-x-0 bottom-0 h-5.5 w-full lg:hidden" />
       </div>
 
       <main className="flex flex-1 flex-col px-5 pt-6 pb-safe-8 md:px-10 lg:justify-center lg:px-16 lg:py-12">

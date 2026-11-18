@@ -43,6 +43,10 @@ their profile.
   of each crew with a copy button, creating a crew, joining one with its 8-character code, and
   leaving one after a confirmation. All of it goes through the API.
 - The installable app (PWA), updated automatically at the next visit after a deployment.
+- The real map of the riddle screen: OpenStreetMap data from the free OpenFreeMap tiles, with no
+  key nor account, drawn by MapLibre GL in the palette. It shows the player's position, the haltes
+  found and a zone around the running halte, never its exact point. The map library loads with that
+  screen only and stays out of the PWA install.
 
 « Chasses » and « Mes chasses » only show their title for now: the hunts, the riddles and the
 leaderboard are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the
@@ -66,6 +70,7 @@ API for the screens being built.
 | Build        | Vite                                    |
 | Routing      | wouter                                  |
 | Styling      | Tailwind CSS v4                         |
+| Map          | MapLibre GL on the OpenFreeMap tiles    |
 | PWA          | vite-plugin-pwa                         |
 | Code quality | ESLint, Prettier, Husky and lint-staged |
 | Containers   | Docker, nginx to serve the built files  |
