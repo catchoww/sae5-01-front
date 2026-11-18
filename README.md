@@ -94,21 +94,23 @@ npm run dev
 
 `npm ci` installs exactly the versions of `package-lock.json`, so everyone builds with the same
 dependencies; `npm install` is only for adding or updating one. The app opens on
-http://localhost:5173. The back accepts requests from `localhost` on any port,
-so nothing else is needed when the API runs on its default address.
+http://localhost:5173. The dev server passes `/api` and `/creator` to the back
+(`http://localhost:8000`), so the API and the designers' back office answer on the same address,
+http://localhost:5173/creator for the back office.
 
 ## Configuration
 
 The variables live in `.env`, which is committed. To change one on your machine only, write it in
 a `.env.local` file, which Git ignores.
 
-| Variable              | Default                     | Use                                      |
-| --------------------- | --------------------------- | ---------------------------------------- |
-| `VITE_API_URL`        | `http://localhost:8000/api` | address of the API, `/api` included      |
-| `VITE_APP_NAME`       | `Chasse au Trésor`          | name of the app and of the PWA           |
-| `VITE_APP_SHORT_NAME` | `Chasse`                    | name under the icon of the installed app |
+| Variable              | Default                 | Use                                                     |
+| --------------------- | ----------------------- | ------------------------------------------------------- |
+| `VITE_API_URL`        | `/api`                  | address of the API, `/api` included                     |
+| `VITE_APP_NAME`       | `Chasse au Trésor`      | name of the app and of the PWA                          |
+| `VITE_APP_SHORT_NAME` | `Chasse`                | name under the icon of the installed app                |
+| `BACK_URL`            | `http://localhost:8000` | the back the dev server passes `/api` and `/creator` to |
 
-The variables are written into the JavaScript at build time: changing one means restarting
+The `VITE_` variables are written into the JavaScript at build time: changing one means restarting
 `npm run dev` or building again.
 
 ## Scripts
@@ -134,40 +136,56 @@ Fontsource.
 
 ## Docker
 
-The production image builds the app with Node 24, then serves the static files with nginx.
+The production image builds the app with Node 24, then serves the static files with nginx. It is
+the single address of the whole application: nginx passes `/api` and `/creator` to the back, so the
+app calls its API without CORS and the designers' back office opens on the same address.
+
+Start the back first (`docker compose up -d` in `sae5-01-back`, on port 8000), then:
 
 ```bash
 docker compose up --build -d   # build and start on http://localhost:8080
 docker compose down            # stop and remove the container
 ```
 
-The API URL defaults to `http://localhost:8000/api`. To target another API, set `VITE_API_URL`
-before building:
+| URL                                 | Page                   |
+| ----------------------------------- | ---------------------- |
+| http://localhost:8080               | player app             |
+| http://localhost:8080/creator/login | designers' back office |
+| http://localhost:8080/api/docs      | API documentation      |
+
+nginx reaches the back at `BACK_URL`, `http://host.docker.internal:8000` by default: the port 8000
+of the host, where the back's stack publishes it. To use another back, set `BACK_URL` before
+starting; no rebuild is needed, nginx reads it when the container starts:
 
 ```bash
 # bash / WSL
-VITE_API_URL=https://example.org/api docker compose up --build -d
+BACK_URL=http://192.168.1.20:8000 docker compose up -d
 ```
 
 ```powershell
 # PowerShell
-$env:VITE_API_URL="https://example.org/api"; docker compose up --build -d
+$env:BACK_URL="http://192.168.1.20:8000"; docker compose up -d
 ```
 
-The URL is written into the JavaScript at build time: pointing the front to another API means
-rebuilding the image (`--build`).
+`VITE_API_URL` defaults to `/api`, the same address. It is written into the JavaScript at build
+time: an API on another address means rebuilding the image with `VITE_API_URL` set (`--build`), and
+the back then has to accept the app's address in its CORS settings.
 
 nginx serves every client route (`/hunts`, `/profile`...) with `index.html`, caches the hashed
 files in `/assets/` for a year, and never caches `index.html`, the service worker nor the web
 manifest, so a new deployment is picked up at once. The manifest goes out as
-`application/manifest+json`, a type nginx does not know by default.
+`application/manifest+json`, a type nginx does not know by default. The service worker leaves the
+pages of `/api` and `/creator` to the back.
 
 ### Building without Compose
 
 ```bash
-docker build --build-arg VITE_API_URL=http://localhost:8000/api -t sae5-01-front .
-docker run --rm -p 8080:80 sae5-01-front
+docker build --build-arg VITE_API_URL=/api -t sae5-01-front .
+docker run --rm -p 8080:80 --add-host host.docker.internal:host-gateway sae5-01-front
 ```
+
+In Git Bash, start the build with `MSYS_NO_PATHCONV=1 docker build ...`: otherwise Git rewrites
+`/api` into a Windows path (`C:/Program Files/Git/api`) and the app cannot reach its API.
 
 `VITE_API_URL` is required: the build fails with `Build argument VITE_API_URL is required` when it
 is missing or empty. A warning `One or more build-args [...] were not consumed` right before it
