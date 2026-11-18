@@ -3,10 +3,12 @@ import { useParams } from 'wouter';
 import { ApiError } from '../api/client';
 import { fetchHunt } from '../api/hunts';
 import { Chip } from '../components/game/Chip';
+import { Difficulty } from '../components/game/Difficulty';
 import { Seal } from '../components/game/Seal';
 import { HuntScene } from '../components/hunt/HuntScene';
 import { JoinHuntButton } from '../components/hunt/JoinHuntButton';
 import { FlagIcon } from '../components/icons/FlagIcon';
+import { MapIcon } from '../components/icons/MapIcon';
 import { MedalIcon } from '../components/icons/MedalIcon';
 import { AppLayout } from '../components/layout/AppLayout';
 import { BackLink } from '../components/layout/BackLink';
@@ -15,7 +17,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
 import { Tag } from '../components/ui/Tag';
-import { formatDuration, sealLetter } from '../lib/exports';
+import { difficultyLevel, formatDuration, sealLetter } from '../lib/exports';
 import type { PublishedHunt } from '../types/exports';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -133,6 +135,16 @@ export function HuntDetailPage() {
                 <Tag>
                   <FlagIcon className="size-3.5" />
                   {haltesCount} {haltesCount > 1 ? 'haltes' : 'halte'}
+                </Tag>
+                {/* The hunts created before the back had an area send it empty. */}
+                {hunt.area !== '' && (
+                  <Tag>
+                    <MapIcon className="size-3.5" />
+                    {hunt.area}
+                  </Tag>
+                )}
+                <Tag>
+                  <Difficulty level={difficultyLevel(hunt.difficulty)} />
                 </Tag>
               </div>
               <p className="font-riddle text-lg leading-snug italic">{hunt.description}</p>
