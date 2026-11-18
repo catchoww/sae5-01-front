@@ -8,6 +8,7 @@ import { useProfile } from '../auth/useProfile';
 import { APP_NAME } from '../brand';
 import { WonObject } from '../components/game/Bag';
 import { Chip } from '../components/game/Chip';
+import { Difficulty } from '../components/game/Difficulty';
 import { PageTitle } from '../components/game/PageTitle';
 import { SegmentedProgress } from '../components/game/SegmentedProgress';
 import { BackIcon } from '../components/icons/BackIcon';
@@ -15,7 +16,7 @@ import { Shore } from '../components/layout/Shore';
 import { Button } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
 import { Tag } from '../components/ui/Tag';
-import { formatDuration, huntEmblem } from '../lib/exports';
+import { difficultyLevel, formatDuration, huntEmblem } from '../lib/exports';
 import type { MyParticipation, PublishedHunt } from '../types/exports';
 
 const caveatLine = 'choisis, et file !';
@@ -141,34 +142,49 @@ function ResumeCard({ participation, emblem }: ResumeCardProps) {
 
 /**
  * An open hunt: a row on phones and tablets, a card of the grid from lg: up.
- * The API does not send the area nor the difficulty yet, so they stay out.
- * A tag tells the hunts the player already joined.
+ * A tag under the details tells the hunts the player already joined.
  */
 function OpenHuntCard({ hunt }: { hunt: PublishedHunt }) {
   const joined = hunt.participationStatus ? joinedTags[hunt.participationStatus] : null;
-  const details = `${plural(hunt.stats.riddlesCount, 'halte')} · ${plural(hunt.stats.players, 'joueur')}`;
+  const level = difficultyLevel(hunt.difficulty);
+  // The hunts created before the back had an area send it empty: its part stays out.
+  const details = [
+    plural(hunt.stats.riddlesCount, 'halte'),
+    hunt.area,
+    plural(hunt.stats.players, 'joueur'),
+  ]
+    .filter((part) => part !== '')
+    .join(' · ');
 
   return (
     <Link
       href={`/hunts/${hunt.id}`}
       className="flex h-full items-center gap-3 rounded-card border-3 border-ink bg-paper px-3.5 py-3 shadow-sticker md:gap-4 md:px-4 md:py-3.5 lg:flex-col lg:items-stretch lg:p-5"
     >
-      <Emblem src={huntEmblem(hunt.emblem)} className="size-12 md:size-14 lg:size-16" />
+      <span className="flex shrink-0 items-start justify-between">
+        <Emblem src={huntEmblem(hunt.emblem)} className="size-12 md:size-14 lg:size-16" />
+        <span className="hidden lg:block">
+          <Difficulty level={level} />
+        </span>
+      </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-display text-[17px] leading-tight md:text-lg lg:text-xl">
           {hunt.name}
         </span>
         <span className="text-xs text-ink-soft md:text-sm">{details}</span>
+        {joined && (
+          <Tag tone={joined.tone} className="mt-0.5 self-start">
+            {joined.label}
+          </Tag>
+        )}
         <span className="mt-2 hidden items-center gap-1 text-sm font-bold text-vermilion lg:flex">
           Voir la chasse
           <BackIcon className="size-4 rotate-180" />
         </span>
       </span>
-      {joined && (
-        <Tag tone={joined.tone} className="shrink-0 lg:self-start">
-          {joined.label}
-        </Tag>
-      )}
+      <span className="shrink-0 lg:hidden">
+        <Difficulty level={level} />
+      </span>
       <BackIcon className="hidden size-6 shrink-0 rotate-180 md:block lg:hidden" />
     </Link>
   );

@@ -6,3 +6,4 @@ export * from './Initials';
 export * from './ShortName';
 export * from './ParticipationProgress';
 export * from './HuntEmblem';
+export * from './DifficultyLevel';
