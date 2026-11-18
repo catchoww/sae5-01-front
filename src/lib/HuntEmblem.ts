@@ -1,20 +1,28 @@
 import anchorEmblem from '../assets/illustrations/emblem-anchor.webp';
 import bookEmblem from '../assets/illustrations/emblem-book.webp';
 import compassEmblem from '../assets/illustrations/emblem-compass.webp';
+import crownEmblem from '../assets/illustrations/emblem-crown.webp';
 import lighthouseEmblem from '../assets/illustrations/emblem-lighthouse.webp';
 import towerEmblem from '../assets/illustrations/emblem-tower.webp';
+import type { HuntEmblem } from '../types/exports';
 
-// The crown stays out: it stands for the leaderboard.
-const emblems = [anchorEmblem, bookEmblem, compassEmblem, lighthouseEmblem, towerEmblem];
+const emblems: Record<HuntEmblem, string> = {
+  anchor: anchorEmblem,
+  book: bookEmblem,
+  compass: compassEmblem,
+  crown: crownEmblem,
+  lighthouse: lighthouseEmblem,
+  tower: towerEmblem,
+};
 
 /**
- * Emblem of a hunt, picked from its id until the API sends the one its
- * designers chose. A hunt always gets the same emblem.
+ * Illustration of the emblem the designers picked for a hunt. Without a key,
+ * or with one the app does not ship, the compass: the back's default.
  *
  * Exemples :
- * - 1 → the book
- * - 5 → the anchor
+ * - 'lighthouse' → the lighthouse
+ * - undefined → the compass
  */
-export function huntEmblem(huntId: number): string {
-  return emblems[huntId % emblems.length];
+export function huntEmblem(emblem?: HuntEmblem): string {
+  return (emblem && emblems[emblem]) || compassEmblem;
 }

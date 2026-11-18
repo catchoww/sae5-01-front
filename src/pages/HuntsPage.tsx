@@ -78,13 +78,15 @@ function SealCounter() {
 
 type ResumeCardProps = {
   participation: MyParticipation;
+  /** Illustration of the hunt's emblem: the participation does not send its key. */
+  emblem: string;
 };
 
 /**
  * The hunt in progress. On phones the whole card leads to the ready screen;
  * from md: a « Reprendre » button does, and from lg: the objects won show too.
  */
-function ResumeCard({ participation }: ResumeCardProps) {
+function ResumeCard({ participation, emblem }: ResumeCardProps) {
   const { treasureHunt: hunt, totalRiddles: total } = participation;
   // Never past the last halte, even when the API's number runs ahead of the count.
   const stepCurrent = Math.min(participation.currentRiddleNumber, total);
@@ -96,7 +98,6 @@ function ResumeCard({ participation }: ResumeCardProps) {
       ? `Halte ${stepCurrent} sur ${total} · ${formatDuration(participation.elapsedSeconds)}${paused}`
       : `${plural(total, 'halte')} · pas encore commencée`;
   const href = `/hunts/${hunt.id}/ready`;
-  const emblem = huntEmblem(hunt.id);
 
   return (
     <>
@@ -152,7 +153,7 @@ function OpenHuntCard({ hunt }: { hunt: PublishedHunt }) {
       href={`/hunts/${hunt.id}`}
       className="flex h-full items-center gap-3 rounded-card border-3 border-ink bg-paper px-3.5 py-3 shadow-sticker md:gap-4 md:px-4 md:py-3.5 lg:flex-col lg:items-stretch lg:p-5"
     >
-      <Emblem src={huntEmblem(hunt.id)} className="size-12 md:size-14 lg:size-16" />
+      <Emblem src={huntEmblem(hunt.emblem)} className="size-12 md:size-14 lg:size-16" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-display text-[17px] leading-tight md:text-lg lg:text-xl">
           {hunt.name}
@@ -230,6 +231,10 @@ export function HuntsPage() {
     state.status === 'ready'
       ? state.hunts.filter((hunt) => hunt.id !== inProgress?.treasureHunt.id)
       : [];
+  const resumedHunt =
+    state.status === 'ready'
+      ? state.hunts.find((hunt) => hunt.id === inProgress?.treasureHunt.id)
+      : undefined;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -242,7 +247,7 @@ export function HuntsPage() {
       {inProgress && (
         <section className="mt-6 flex flex-col gap-3">
           <h2 className="text-label text-ink-soft uppercase">Tu reprends où ?</h2>
-          <ResumeCard participation={inProgress} />
+          <ResumeCard participation={inProgress} emblem={huntEmblem(resumedHunt?.emblem)} />
         </section>
       )}
 
