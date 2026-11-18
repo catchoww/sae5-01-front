@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { fetchLeaderboard } from '../api/hunts';
+import { fetchLeaderboard } from '../api/leaderboard';
 import { fetchMyParticipations } from '../api/participations';
 import { signOut } from '../auth/session';
 import { useProfile } from '../auth/useProfile';
