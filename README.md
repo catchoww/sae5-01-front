@@ -120,14 +120,15 @@ The `VITE_` variables are written into the JavaScript at build time: changing on
 
 ## Scripts
 
-| Command                | What it does                                    |
-| ---------------------- | ----------------------------------------------- |
-| `npm run dev`          | development server with hot reload              |
-| `npm run build`        | type check, then production build into `dist/`  |
-| `npm run preview`      | serves the production build locally             |
-| `npm run lint`         | ESLint                                          |
-| `npm run format`       | formats `src/` with Prettier                    |
-| `npm run format:check` | checks the formatting without changing anything |
+| Command                | What it does                                                      |
+| ---------------------- | ----------------------------------------------------------------- |
+| `npm run dev`          | development server with hot reload                                |
+| `npm run dev:phone`    | the same over HTTPS on the local network, see « Demo on a Phone » |
+| `npm run build`        | type check, then production build into `dist/`                    |
+| `npm run preview`      | serves the production build locally                               |
+| `npm run lint`         | ESLint                                                            |
+| `npm run format`       | formats `src/` with Prettier                                      |
+| `npm run format:check` | checks the formatting without changing anything                   |
 
 At each commit, Husky runs lint-staged on the staged files: `eslint --fix` and Prettier, which also
 sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm run format:check` and
@@ -195,6 +196,54 @@ In Git Bash, start the build with `MSYS_NO_PATHCONV=1 docker build ...`: otherwi
 `VITE_API_URL` is required: the build fails with `Build argument VITE_API_URL is required` when it
 is missing or empty. A warning `One or more build-args [...] were not consumed` right before it
 means the argument name is misspelled.
+
+## Demo on a Phone
+
+Scanning a QR code and sending a position need the camera and the geolocation, which a browser
+only gives to a page served over HTTPS (or from `localhost`). `npm run dev:phone` serves the app
+over HTTPS on the local network. Like `npm run dev`, it passes `/api` and `/creator` to the back:
+the phone only talks to the computer's dev server, so the back needs no change.
+
+The computer and the phone are on the same Wi-Fi. Once:
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert) (`winget install FiloSottile.mkcert`,
+   `scoop install mkcert` or `brew install mkcert`), then create its local certificate authority:
+
+   ```bash
+   mkcert -install
+   ```
+
+2. Install that authority on the phone. `mkcert -CAROOT` prints its folder: send `rootCA.pem`
+   to the phone, never `rootCA-key.pem`.
+   - Android: Settings › Security › Encryption & credentials › Install a certificate › CA
+     certificate. Use Chrome: Firefox keeps its own certificates.
+   - iPhone: open the file, install the profile in Settings › General › VPN & Device Management,
+     then turn on full trust in Settings › General › About › Certificate Trust Settings.
+
+For each demo, since the computer's address changes with the network:
+
+1. Start the back: `docker compose up -d` in `sae5-01-back`. Its demo dataset holds the hunt
+   « Le coffre de la soutenance », playable without leaving the room.
+2. Read the computer's address on the Wi-Fi (`ipconfig` on Windows, `ipconfig getifaddr en0` on
+   macOS), for example `192.168.1.20`, and create the certificate for it in `certs/`, which Git
+   ignores:
+
+   ```bash
+   mkdir certs
+   mkcert -cert-file certs/dev.pem -key-file certs/dev-key.pem localhost 127.0.0.1 192.168.1.20
+   ```
+
+3. Start the app, then open `https://192.168.1.20:5173` on the phone:
+
+   ```bash
+   npm run dev:phone
+   ```
+
+   Vite lists the addresses it listens on under `Network`. On Windows, allow Node.js on private
+   networks if the firewall asks.
+
+Without the certificate, `npm run dev:phone` stops with `certs/dev.pem and certs/dev-key.pem are
+missing`.
 
 ## Demo Accounts
 

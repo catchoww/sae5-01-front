@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# mkcert certificate of npm run dev:phone
+certs
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
