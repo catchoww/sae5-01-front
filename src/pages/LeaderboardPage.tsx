@@ -237,15 +237,13 @@ function Ranking({ lines }: { lines: LeaderboardLine[] }) {
     );
   }
 
-  // The ranks are shared with the crews: the podium is the first three players, whatever their rank.
+  // The podium is the first three lines, players or crews, whatever their rank: two may share one.
   // A line further down than the top 10 is the player's own and never climbs on it.
-  const topPlayers = lines.filter(
-    (line): line is LeaderboardPlayerLine => line.kind === 'player' && line.rank <= TOP,
-  );
-  const podium = topPlayers.slice(0, 3);
-  const others = lines.filter((line) => line.kind === 'crew' || !podium.includes(line));
-  const fourth = topPlayers.at(3);
-  const myTime = fourth?.mine ? fourth.totalTimeSeconds : null;
+  const topLines = lines.filter((line) => line.rank <= TOP);
+  const podium = topLines.slice(0, 3);
+  const others = lines.filter((line) => !podium.includes(line));
+  const fourth = topLines.at(3);
+  const myTime = fourth?.kind === 'player' && fourth.mine ? fourth.totalTimeSeconds : null;
   const thirdTime = podium.at(2)?.totalTimeSeconds ?? null;
   const missedBy = myTime !== null && thirdTime !== null ? myTime - thirdTime : null;
 
