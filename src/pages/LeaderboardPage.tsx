@@ -5,6 +5,7 @@ import { fetchHunt } from '../api/hunts';
 import { fetchLeaderboard } from '../api/leaderboard';
 import crownEmblemImg from '../assets/illustrations/emblem-crown.webp';
 import { APP_NAME } from '../brand';
+import { CrewIcon } from '../components/icons/CrewIcon';
 import { Podium } from '../components/leaderboard/Podium';
 import { lineTime } from '../components/leaderboard/lineTime';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -13,7 +14,12 @@ import { Button } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
 import { Tag } from '../components/ui/Tag';
 import { formatDuration, shortName } from '../lib/exports';
-import type { LeaderboardPlayerLine, PublishedHunt } from '../types/exports';
+import type {
+  LeaderboardCrewLine,
+  LeaderboardLine,
+  LeaderboardPlayerLine,
+  PublishedHunt,
+} from '../types/exports';
 import { NotFoundPage } from './NotFoundPage';
 
 type LeaderboardState =
@@ -21,7 +27,7 @@ type LeaderboardState =
   | { status: 'not-found' }
   | { status: 'error' }
   | { status: 'not-joined'; hunt: PublishedHunt }
-  | { status: 'ready'; hunt: PublishedHunt; lines: LeaderboardPlayerLine[] };
+  | { status: 'ready'; hunt: PublishedHunt; lines: LeaderboardLine[] };
 
 function hasStatus(error: unknown, status: number): boolean {
   return error instanceof ApiError && error.status === status;
@@ -43,15 +49,14 @@ async function loadLeaderboard(huntId: number, signal: AbortSignal): Promise<Lea
     }
     return { status: hasStatus(leaderboard.reason, 404) ? 'not-found' : 'error' };
   }
-  // The crew lines are not shown yet: the players keep the ranks the API gave them.
-  const lines = leaderboard.value.lines.filter((line) => line.kind === 'player');
-  return { status: 'ready', hunt: hunt.value, lines };
+  return { status: 'ready', hunt: hunt.value, lines: leaderboard.value.lines };
 }
 
 /**
- * Time leaderboard of a hunt, from the API: the podium for the first three
- * players, then a list where the player's own row stands out, even below the
- * top 10. When the player is the 4th player, a line says how much time they
+ * Time leaderboard of a hunt, from the API, players and crews in one list:
+ * the podium for the first three players, then a list where the player's own
+ * rows stand out, even below the top 10. A crew line shows the average of its
+ * members who finished. When the player is 4th, a line says how much time they
  * missed the podium by. The page draws its own frame, so an unknown id gets the full-screen
  * not-found page instead.
  *
@@ -159,8 +164,71 @@ const TOP = 10;
 const FAR_DOWN =
   "relative mt-6 before:absolute before:inset-x-0 before:-top-8 before:text-center before:text-xl before:font-bold before:text-ink-soft before:content-['⋯']";
 
+/** Name, crew and time of a player's row. */
+function PlayerCells({ line }: { line: LeaderboardPlayerLine }) {
+  return (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 items-center gap-2 font-bold">
+          <span className="truncate">
+            {shortName(line.player.firstName, line.player.lastNameInitial)}
+          </span>
+          {line.mine && <Tag tone="sea">toi</Tag>}
+        </span>
+        {line.crew && (
+          <span className="truncate text-xs font-semibold text-ink-soft">
+            avec {line.crew.name}
+          </span>
+        )}
+      </span>
+      <span className="font-bold tabular-nums">{lineTime(line.totalTimeSeconds)}</span>
+    </>
+  );
+}
+
+/** Name, members counted and time of a crew's row, « provisoire » while one of them plays. */
+function CrewCells({ line }: { line: LeaderboardCrewLine }) {
+  const sailors = `${line.membersCounted} ${line.membersCounted > 1 ? 'matelots' : 'matelot'}`;
+
+  return (
+    <>
+      <CrewIcon className="size-6 shrink-0 text-burgundy" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        {/* On phones the tag goes under a long name rather than cutting it. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-bold">
+          <span className="max-w-full truncate">{line.name}</span>
+          {line.mine && <Tag tone="sea">ton équipage</Tag>}
+        </span>
+        <span className="text-xs font-semibold text-ink-soft">équipage · moyenne de {sailors}</span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end">
+        <span className="font-bold tabular-nums">{lineTime(line.totalTimeSeconds)}</span>
+        {line.provisional && (
+          <span className="text-[10px] font-bold tracking-wider text-ink-soft uppercase">
+            provisoire
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
+const rowColors = {
+  player: 'border-ink bg-paper',
+  crew: 'border-ink bg-sand',
+  minePlayer: 'border-sea bg-foam shadow-sticker shadow-sea',
+  mineCrew: 'border-sea bg-sand shadow-sticker shadow-sea',
+} as const;
+
+function rowColor(line: LeaderboardLine): string {
+  if (line.kind === 'player') {
+    return line.mine ? rowColors.minePlayer : rowColors.player;
+  }
+  return line.mine ? rowColors.mineCrew : rowColors.crew;
+}
+
 /** The podium and the list below it, or the empty state when nobody finished. */
-function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
+function Ranking({ lines }: { lines: LeaderboardLine[] }) {
   if (lines.length === 0) {
     return (
       <p className="rounded-field border-3 border-dashed border-ink/32 px-4 py-5 text-ink-soft">
@@ -171,9 +239,11 @@ function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
 
   // The ranks are shared with the crews: the podium is the first three players, whatever their rank.
   // A line further down than the top 10 is the player's own and never climbs on it.
-  const topPlayers = lines.filter((line) => line.rank <= TOP);
+  const topPlayers = lines.filter(
+    (line): line is LeaderboardPlayerLine => line.kind === 'player' && line.rank <= TOP,
+  );
   const podium = topPlayers.slice(0, 3);
-  const others = lines.filter((line) => !podium.includes(line));
+  const others = lines.filter((line) => line.kind === 'crew' || !podium.includes(line));
   const fourth = topPlayers.at(3);
   const myTime = fourth?.mine ? fourth.totalTimeSeconds : null;
   const thirdTime = podium.at(2)?.totalTimeSeconds ?? null;
@@ -188,20 +258,14 @@ function Ranking({ lines }: { lines: LeaderboardPlayerLine[] }) {
           <ol className="flex flex-col gap-2.5">
             {others.map((line) => (
               <li
-                key={line.participationId}
+                key={line.kind === 'player' ? line.participationId : `crew-${line.crewId}`}
                 value={line.rank}
-                className={`flex items-center gap-4 rounded-field border-3 px-4 py-2.5 ${
-                  line.mine ? 'border-sea bg-foam shadow-sticker shadow-sea' : 'border-ink bg-paper'
-                } ${line.rank > TOP ? FAR_DOWN : ''}`}
+                className={`flex items-center gap-3 rounded-field border-3 px-4 py-2.5 md:gap-4 ${rowColor(line)} ${
+                  line.rank > TOP ? FAR_DOWN : ''
+                }`}
               >
                 <span className="w-7 shrink-0 font-display text-xl text-ink-soft">{line.rank}</span>
-                <span className="flex min-w-0 flex-1 items-center gap-2 font-bold">
-                  <span className="truncate">
-                    {shortName(line.player.firstName, line.player.lastNameInitial)}
-                  </span>
-                  {line.mine && <Tag tone="sea">toi</Tag>}
-                </span>
-                <span className="font-bold tabular-nums">{lineTime(line.totalTimeSeconds)}</span>
+                {line.kind === 'player' ? <PlayerCells line={line} /> : <CrewCells line={line} />}
               </li>
             ))}
           </ol>
