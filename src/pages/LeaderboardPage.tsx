@@ -246,30 +246,43 @@ function Ranking({ lines }: { lines: LeaderboardLine[] }) {
   const myTime = fourth?.kind === 'player' && fourth.mine ? fourth.totalTimeSeconds : null;
   const thirdTime = podium.at(2)?.totalTimeSeconds ?? null;
   const missedBy = myTime !== null && thirdTime !== null ? myTime - thirdTime : null;
+  // The player's crew, while one of its sailors still plays: its average may still move.
+  const myProvisionalCrew = lines.find(
+    (line): line is LeaderboardCrewLine => line.kind === 'crew' && line.mine && line.provisional,
+  );
 
   return (
     <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
       <Podium entries={podium} className="lg:w-1/2" />
 
-      {others.length > 0 && (
+      {(others.length > 0 || myProvisionalCrew) && (
         <div className="flex flex-1 flex-col gap-4">
-          <ol className="flex flex-col gap-2.5">
-            {others.map((line) => (
-              <li
-                key={line.kind === 'player' ? line.participationId : `crew-${line.crewId}`}
-                value={line.rank}
-                className={`flex items-center gap-3 rounded-field border-3 px-4 py-2.5 md:gap-4 ${rowColor(line)} ${
-                  line.rank > TOP ? FAR_DOWN : ''
-                }`}
-              >
-                <span className="w-7 shrink-0 font-display text-xl text-ink-soft">{line.rank}</span>
-                {line.kind === 'player' ? <PlayerCells line={line} /> : <CrewCells line={line} />}
-              </li>
-            ))}
-          </ol>
+          {others.length > 0 && (
+            <ol className="flex flex-col gap-2.5">
+              {others.map((line) => (
+                <li
+                  key={line.kind === 'player' ? line.participationId : `crew-${line.crewId}`}
+                  value={line.rank}
+                  className={`flex items-center gap-3 rounded-field border-3 px-4 py-2.5 md:gap-4 ${rowColor(line)} ${
+                    line.rank > TOP ? FAR_DOWN : ''
+                  }`}
+                >
+                  <span className="w-7 shrink-0 font-display text-xl text-ink-soft">
+                    {line.rank}
+                  </span>
+                  {line.kind === 'player' ? <PlayerCells line={line} /> : <CrewCells line={line} />}
+                </li>
+              ))}
+            </ol>
+          )}
           {missedBy !== null && (
             <p className="text-center font-hand text-xl text-sea">
               plus que {formatDuration(missedBy)} et tu montais sur le podium !
+            </p>
+          )}
+          {myProvisionalCrew && (
+            <p className="text-center font-hand text-xl text-sea">
+              un matelot de {myProvisionalCrew.name} joue encore : son score peut bouger !
             </p>
           )}
         </div>
