@@ -58,15 +58,24 @@ interface LeaderboardLines {
   lines: { kind: 'player' | 'crew'; rank: number; mine: boolean }[];
 }
 
+/** The player's rank and their crew's, each null when it is not in the leaderboard. */
+export interface MyRanks {
+  player: number | null;
+  crew: number | null;
+}
+
 /**
- * The signed-in player's rank on a hunt, in the ranking shared with the crews,
- * or null when they have not finished it. Throws an ApiError 403 when they did
- * not join it.
+ * The signed-in player's rank on a hunt and their crew's, in the ranking shared
+ * by players and crews. The player's is null when they have not finished the
+ * hunt, the crew's when they played it alone. Throws an ApiError 403 when they
+ * did not join it.
  */
-export async function fetchMyRank(huntId: number, signal?: AbortSignal): Promise<number | null> {
+export async function fetchMyRanks(huntId: number, signal?: AbortSignal): Promise<MyRanks> {
   const leaderboard = await authRequest<LeaderboardLines>(`/treasure_hunts/${huntId}/leaderboard`, {
     signal,
   });
+  const rankOf = (kind: 'player' | 'crew') =>
+    leaderboard.lines.find((line) => line.kind === kind && line.mine)?.rank ?? null;
 
-  return leaderboard.lines.find((line) => line.kind === 'player' && line.mine)?.rank ?? null;
+  return { player: rankOf('player'), crew: rankOf('crew') };
 }

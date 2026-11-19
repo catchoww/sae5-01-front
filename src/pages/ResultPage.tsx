@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Redirect, useParams } from 'wouter';
-import { fetchMyParticipations, fetchMyRank } from '../api/participations';
+import { fetchMyParticipations, fetchMyRanks } from '../api/participations';
+import type { MyRanks } from '../api/participations';
 import chestOpenImg from '../assets/illustrations/chest-open.webp';
 import { APP_NAME } from '../brand';
 import { BagObjectImage } from '../components/game/BagObjectImage';
 import { IslandMap } from '../components/game/IslandMap';
 import { Seal } from '../components/game/Seal';
 import { Slot } from '../components/game/Slot';
+import { CrewIcon } from '../components/icons/CrewIcon';
 import { Button } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -17,11 +19,13 @@ type ResultState =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'missing' }
-  | { status: 'ready'; participation: MyParticipation; rank: number | null };
+  | { status: 'ready'; participation: MyParticipation; ranks: MyRanks };
+
+const noRanks: MyRanks = { player: null, crew: null };
 
 /**
  * Reward at the end of a hunt, from the API: the player's participation in
- * the hunt, then their rank once it is finished. A hunt not joined goes to its
+ * the hunt, then their rank and their crew's once it is finished. A hunt not joined goes to its
  * page, a hunt still in progress to its ready screen.
  *
  * @example
@@ -46,12 +50,12 @@ export function ResultPage() {
         return;
       }
 
-      const rank =
+      const ranks =
         participation.status === 'finished'
-          ? await fetchMyRank(huntId, controller.signal).catch(() => null)
-          : null;
+          ? await fetchMyRanks(huntId, controller.signal).catch(() => noRanks)
+          : noRanks;
       if (!controller.signal.aborted) {
-        setState({ status: 'ready', participation, rank });
+        setState({ status: 'ready', participation, ranks });
       }
     }
 
@@ -77,7 +81,7 @@ export function ResultPage() {
     if (state.participation.status !== 'finished') {
       return <Redirect to={`/hunts/${huntId}/ready`} replace />;
     }
-    return <ResultView participation={state.participation} rank={state.rank} />;
+    return <ResultView participation={state.participation} ranks={state.ranks} />;
   }
 
   return (
@@ -101,22 +105,51 @@ export function ResultPage() {
   );
 }
 
+/** A rank in a gold frame: « 1re », « 4e »… then what it ranks. */
+function RankBadge({
+  rank,
+  label,
+  small = false,
+}: {
+  rank: number;
+  label: string;
+  small?: boolean;
+}) {
+  const suffix = rank === 1 ? 're' : 'e';
+
+  return (
+    <p
+      className={`flex shrink-0 flex-col items-center rounded-field border-3 border-ink bg-gold leading-none ${
+        small ? 'px-2 py-1' : 'px-3 py-1.5'
+      }`}
+    >
+      <span aria-hidden="true" className={`font-display ${small ? 'text-xl' : 'text-3xl'}`}>
+        {rank}
+        <sup className={small ? 'text-xs' : 'text-base'}>{suffix}</sup>
+      </span>
+      <span aria-hidden="true" className="mt-1 text-xs font-bold">
+        {label}
+      </span>
+      <span className="sr-only">
+        {rank}
+        {suffix} {label}
+      </span>
+    </p>
+  );
+}
+
 /**
  * The open chest over the whole island, then the seal, the total time with
- * its penalties, the rank and the full bag.
+ * its penalties, the rank, the crew's score and rank when it was played with
+ * one, and the full bag.
  */
-function ResultView({
-  participation,
-  rank,
-}: {
-  participation: MyParticipation;
-  rank: number | null;
-}) {
+function ResultView({ participation, ranks }: { participation: MyParticipation; ranks: MyRanks }) {
   const isTablet = useMediaQuery('(min-width: 48rem)');
   const isDesktop = useMediaQuery('(min-width: 64rem)');
   const hunt = participation.treasureHunt;
   const total = participation.totalRiddles;
-  const rankSuffix = rank === 1 ? 're' : 'e';
+  const crew = participation.crew;
+  const crewSeconds = participation.crewScore?.totalTimeSeconds ?? null;
 
   return (
     <main className="relative h-dvh overflow-hidden bg-sea">
@@ -171,22 +204,25 @@ function ResultView({
               <p className="text-sm font-semibold text-ink-soft">sans malus</p>
             )}
           </div>
-          {rank !== null && (
-            <p className="flex shrink-0 flex-col items-center rounded-field border-3 border-ink bg-gold px-3 py-1.5 leading-none">
-              <span aria-hidden="true" className="font-display text-3xl">
-                {rank}
-                <sup className="text-base">{rankSuffix}</sup>
-              </span>
-              <span aria-hidden="true" className="mt-1 text-xs font-bold">
-                au classement
-              </span>
-              <span className="sr-only">
-                {rank}
-                {rankSuffix} au classement
-              </span>
-            </p>
-          )}
+          {ranks.player !== null && <RankBadge rank={ranks.player} label="au classement" />}
         </div>
+
+        {crew && (
+          <div className="mt-3 flex items-center gap-3 rounded-field border-2 border-ink/25 px-3 py-2">
+            <CrewIcon className="size-6 shrink-0 text-burgundy" />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="truncate text-sm font-bold">avec {crew.name}</p>
+              {/* The player finished, so the crew's average always counts them. */}
+              {crewSeconds !== null && (
+                <p className="text-sm font-semibold text-ink-soft">
+                  équipage <span className="tabular-nums">{formatDuration(crewSeconds)}</span>
+                  {participation.crewScore?.provisional && ' · provisoire'}
+                </p>
+              )}
+            </div>
+            {ranks.crew !== null && <RankBadge rank={ranks.crew} label="équipage" small />}
+          </div>
+        )}
 
         <div className="mt-4 flex items-center gap-3">
           <h2 className="text-label text-ink-soft uppercase">Ta besace est pleine</h2>
