@@ -17,6 +17,8 @@ export class ApiError extends Error {
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** The JSON flavour of the body: a PATCH only takes `application/merge-patch+json`. */
+  contentType?: 'application/json' | 'application/merge-patch+json';
   token?: string | null;
   signal?: AbortSignal;
 };
@@ -33,11 +35,11 @@ export type RequestOptions = {
  */
 export async function apiRequest<T>(
   path: string,
-  { method = 'GET', body, token, signal }: RequestOptions = {},
+  { method = 'GET', body, contentType = 'application/json', token, signal }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
+    headers['Content-Type'] = contentType;
   }
   if (token) {
     headers.Authorization = `Bearer ${token}`;
