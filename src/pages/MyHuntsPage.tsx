@@ -33,6 +33,23 @@ function solvedCount(participation: MyParticipation): number {
   return Math.max(participation.currentRiddleNumber - 1, 0);
 }
 
+/**
+ * The crew's score on the hunt, « provisoire » while one of its sailors plays,
+ * or null before any of them finished.
+ *
+ * Exemples :
+ * - 1450 seconds, a sailor still playing → "équipage 24:10 · provisoire"
+ * - no sailor finished yet → null
+ */
+function crewScoreText(participation: MyParticipation): string | null {
+  const seconds = participation.crewScore?.totalTimeSeconds;
+  if (seconds === undefined || seconds === null) {
+    return null;
+  }
+  const provisional = participation.crewScore?.provisional ? ' · provisoire' : '';
+  return `équipage ${formatDuration(seconds)}${provisional}`;
+}
+
 function focusOnMount(element: HTMLElement | null) {
   element?.focus();
 }
@@ -47,6 +64,7 @@ function InProgressCard({ participation, onAbandoned }: InProgressCardProps) {
   const solved = solvedCount(participation);
   const running = participation.status === 'in_progress';
   const notStarted = participation.status === 'registered';
+  const crewScore = crewScoreText(participation);
   const [confirmingAbandon, setConfirmingAbandon] = useState(false);
   const [focusAbandon, setFocusAbandon] = useState(false);
 
@@ -72,7 +90,10 @@ function InProgressCard({ participation, onAbandoned }: InProgressCardProps) {
           className="size-14 shrink-0 select-none"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h3 className="font-display text-lg leading-tight">{hunt.name}</h3>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="font-display text-lg leading-tight">{hunt.name}</h3>
+            {participation.crew && <Tag tone="sea">avec {participation.crew.name}</Tag>}
+          </div>
           <Pips total={participation.totalRiddles} current={solved + 1} />
         </div>
         <Button
@@ -94,7 +115,7 @@ function InProgressCard({ participation, onAbandoned }: InProgressCardProps) {
           <BagIcon className="size-5 text-burgundy" />
           {solved} {solved > 1 ? 'objets' : 'objet'}
         </span>
-        {participation.crew && <span>· avec {participation.crew.name}</span>}
+        {crewScore && <span>· {crewScore}</span>}
       </p>
       <div className="hidden md:block">
         <Bag won={solved} total={participation.totalRiddles} />
@@ -118,6 +139,7 @@ function InProgressCard({ participation, onAbandoned }: InProgressCardProps) {
 function FinishedCard({ participation }: { participation: MyParticipation }) {
   const hunt = participation.treasureHunt;
   const seconds = participation.totalTimeSeconds ?? participation.elapsedSeconds;
+  const crewScore = crewScoreText(participation);
 
   return (
     <Link
@@ -130,6 +152,7 @@ function FinishedCard({ participation }: { participation: MyParticipation }) {
         <span className="text-sm text-ink-soft">
           {formatDuration(seconds)}
           {participation.crew && ` · avec ${participation.crew.name}`}
+          {crewScore && ` · ${crewScore}`}
         </span>
       </span>
       <BackIcon className="size-6 shrink-0 rotate-180" />

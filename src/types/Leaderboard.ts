@@ -32,8 +32,11 @@ export interface LeaderboardCrewLine {
   mine: boolean;
 }
 
+/** A line of the leaderboard: players and crews share one list and its ranks. */
+export type LeaderboardLine = LeaderboardPlayerLine | LeaderboardCrewLine;
+
 /** `GET /api/treasure_hunts/{id}/leaderboard`: the top 10, then the player's own lines further down. */
 export interface HuntLeaderboard {
   id: number;
-  lines: (LeaderboardPlayerLine | LeaderboardCrewLine)[];
+  lines: LeaderboardLine[];
 }

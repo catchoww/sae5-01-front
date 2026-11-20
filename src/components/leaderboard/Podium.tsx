@@ -1,5 +1,5 @@
-import { shortName } from '../../lib/exports';
-import type { LeaderboardPlayerLine } from '../../types/exports';
+import { sealLetter, shortName } from '../../lib/exports';
+import type { LeaderboardLine } from '../../types/exports';
 import { Seal } from '../game/Seal';
 import { Tag } from '../ui/Tag';
 import { lineTime } from './lineTime';
@@ -11,51 +11,72 @@ const places = {
 } as const;
 
 type PodiumProps = {
-  /** The first three players, in rank order. Their API ranks may skip a crew. */
-  entries: LeaderboardPlayerLine[];
+  /** The first three lines, players or crews, in rank order. */
+  entries: LeaderboardLine[];
   className?: string;
 };
 
+/** Name, seal letter and tag of a step: a crew gets « équipage », the player's own lines theirs. */
+function stepLabels(entry: LeaderboardLine) {
+  if (entry.kind === 'player') {
+    const { firstName, lastNameInitial } = entry.player;
+    return {
+      name: shortName(firstName, lastNameInitial),
+      letter: firstName.charAt(0).toUpperCase(),
+      tag: entry.mine ? { label: 'toi', tone: 'sea' as const } : null,
+    };
+  }
+  return {
+    name: entry.name,
+    letter: sealLetter(entry.name),
+    tag: entry.mine
+      ? { label: 'ton équipage', tone: 'sea' as const }
+      : { label: 'équipage', tone: 'paper' as const },
+  };
+}
+
 /**
  * Three wooden steps, the 1st in the middle and highest, each topped by the
- * player's seal, name and time, with a "toi" tag on the player's own step.
- * The list stays in rank order for screen readers; only the display puts the
- * 2nd on the left.
+ * seal, name and time of a player or a crew, with a tag on the player's own
+ * step and on a crew's. The list stays in rank order for screen readers; only
+ * the display puts the 2nd on the left.
  *
  * @example
- * <Podium entries={leaderboard.slice(0, 3)} />
+ * <Podium entries={leaderboard.lines.slice(0, 3)} />
  */
 export function Podium({ entries, className = '' }: PodiumProps) {
   return (
     <div className={className}>
       <ol aria-label="Podium" className="flex items-end gap-2 md:gap-3">
         {entries.map((entry, index) => {
-          // The step follows the order of the players, not the rank shared with the crews.
+          // The step follows the order of the lines, not the rank two of them may share.
           const step = (index + 1) as keyof typeof places;
           const place = places[step];
-          const { firstName, lastNameInitial } = entry.player;
+          const { name, letter, tag } = stepLabels(entry);
+          const provisional = entry.kind === 'crew' && entry.provisional;
           return (
             <li
-              key={entry.participationId}
+              key={entry.kind === 'player' ? entry.participationId : `crew-${entry.crewId}`}
               value={step}
               className={`flex min-w-0 flex-1 flex-col items-center ${place.order}`}
             >
               <span aria-hidden="true">
-                <Seal size={place.seal} letter={firstName.charAt(0).toUpperCase()} />
+                <Seal size={place.seal} letter={letter} />
               </span>
               <span className="mt-1 max-w-full truncate text-sm font-bold md:text-base">
-                {shortName(firstName, lastNameInitial)}
+                {name}
               </span>
-              <span
-                className={`text-xs font-semibold text-ink-soft tabular-nums md:text-sm ${entry.mine ? 'mb-1' : 'mb-2'}`}
-              >
-                {lineTime(entry.totalTimeSeconds)}
+              <span className="mb-2 flex flex-col items-center gap-1">
+                <span className="text-xs font-semibold text-ink-soft tabular-nums md:text-sm">
+                  {lineTime(entry.totalTimeSeconds)}
+                </span>
+                {provisional && (
+                  <span className="-mt-1 text-[10px] font-bold tracking-wider text-ink-soft uppercase">
+                    provisoire
+                  </span>
+                )}
+                {tag && <Tag tone={tag.tone}>{tag.label}</Tag>}
               </span>
-              {entry.mine && (
-                <Tag tone="sea" className="mb-2">
-                  toi
-                </Tag>
-              )}
               <div
                 className={`grid w-full place-items-center rounded-t-tab border-3 border-b-0 border-ink surface-wood inset-shadow-podium ${place.step}`}
               >
