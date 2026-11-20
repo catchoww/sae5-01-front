@@ -14,6 +14,7 @@ import { LogoutIcon } from '../components/icons/LogoutIcon';
 import { PencilIcon } from '../components/icons/PencilIcon';
 import { UserIcon } from '../components/icons/UserIcon';
 import { Wave } from '../components/layout/Wave';
+import { ProfileForm } from '../components/profile/ProfileForm';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
@@ -103,6 +104,8 @@ export function ProfilePage() {
   const session = useSession();
   const isDesigner = session?.roles.includes('ROLE_CREATOR') ?? false;
   const creatorHintId = useId();
+  const infoFormId = useId();
+  const [editingInfo, setEditingInfo] = useState(false);
   const profileState = useProfile();
   const isTablet = useMediaQuery('(min-width: 48rem)');
   const [hunts, setHunts] = useState<HuntsState>({ status: 'loading' });
@@ -278,11 +281,25 @@ export function ProfilePage() {
           Mes équipages
           <BackIcon className="ml-auto size-5 shrink-0 rotate-180" />
         </Link>
-        <button type="button" className={`${row} border-ink`}>
+        <button
+          type="button"
+          aria-expanded={editingInfo}
+          aria-controls={editingInfo ? infoFormId : undefined}
+          onClick={() => setEditingInfo(!editingInfo)}
+          className={`${row} border-ink`}
+        >
           <PencilIcon className="size-5.5 shrink-0" />
           Mes informations
-          <BackIcon className="ml-auto size-5 shrink-0 rotate-180" />
+          <BackIcon
+            className={`ml-auto size-5 shrink-0 ${editingInfo ? '-rotate-90' : 'rotate-180'}`}
+          />
         </button>
+        {editingInfo && profile && <ProfileForm id={infoFormId} profile={profile} />}
+        {editingInfo && profileState.status === 'error' && (
+          <Notice variant="error" role="alert" id={infoFormId}>
+            Impossible de charger ton profil. Vérifie ta connexion et réessaie.
+          </Notice>
+        )}
         <div className="flex flex-col gap-1.5">
           <Button variant="paper" href={CREATOR_URL} outsideApp aria-describedby={creatorHintId}>
             {isDesigner ? 'Espace concepteur' : 'Créer une chasse'}
