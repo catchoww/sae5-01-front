@@ -58,6 +58,25 @@ subscribeToSession(() => {
   }
 });
 
+/**
+ * Renames the player. The header and the profile screen show the new name as
+ * soon as the API accepts it, since they read the same state.
+ */
+export async function renameProfile(
+  names: Pick<Profile, 'firstName' | 'lastName'>,
+): Promise<Profile> {
+  const token = getSession()?.token ?? null;
+  const profile = await authRequest<Profile>('/me', {
+    method: 'PATCH',
+    body: names,
+    contentType: 'application/merge-patch+json',
+  });
+  if (token !== null && token === loadedToken) {
+    setState({ status: 'ready', profile });
+  }
+  return profile;
+}
+
 export function getProfileState(): ProfileState {
   return state;
 }
