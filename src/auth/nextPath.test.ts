@@ -24,4 +24,14 @@ describe('nextPath', () => {
     expect(nextPath('?next=//example.com')).toBe('/hunts');
     expect(nextPath('?next=//example.com/hunts')).toBe('/hunts');
   });
+
+  it('refuses the paths the browser reads as another site', () => {
+    // "/\host" and "/<tab>/host" are "//host" for the browser.
+    expect(nextPath('?next=/%5Cexample.com')).toBe('/hunts');
+    expect(nextPath('?next=/%09/example.com')).toBe('/hunts');
+  });
+
+  it('refuses a path the browser cannot read', () => {
+    expect(nextPath('?next=//%5B')).toBe('/hunts');
+  });
 });
