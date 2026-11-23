@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'wouter';
 import { fetchMyCrews } from '../api/crews';
+import shipImg from '../assets/illustrations/ship.webp';
 import { APP_NAME } from '../brand';
 import { CreateCrewForm } from '../components/crews/CreateCrewForm';
 import { CrewCard } from '../components/crews/CrewCard';
+import { CrewsHeader } from '../components/crews/CrewsHeader';
 import { JoinCrewForm } from '../components/crews/JoinCrewForm';
-import { BackIcon } from '../components/icons/BackIcon';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
@@ -13,6 +13,14 @@ import type { Crew } from '../types/exports';
 
 type CrewsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; crews: Crew[] };
 
+const caveatLine = 'chacun joue à son rythme, avec son propre chrono !';
+
+/**
+ * The player's crews, then the forms to create or join one. On phones
+ * everything stacks under a sea header; on tablets the two forms go side by
+ * side; from lg: up the crews take two columns and the ship sails next to the
+ * forms.
+ */
 export function CrewsPage() {
   const [state, setState] = useState<CrewsState>({ status: 'loading' });
   // Bumped by "Réessayer" to run the loading effect again.
@@ -52,18 +60,15 @@ export function CrewsPage() {
   }
 
   return (
-    <>
+    <div className="-mx-4 -mt-11 md:mx-0 md:mt-0">
       <title>{`Mes équipages · ${APP_NAME}`}</title>
-      <Link
-        href="/profile"
-        className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink-soft"
-      >
-        <BackIcon className="size-5" />
-        Profil
-      </Link>
-      <h1 className="mt-2 font-display text-3xl text-burgundy md:text-4xl">Mes équipages</h1>
+      <CrewsHeader crews={state.status === 'ready' ? state.crews : null} caveatLine={caveatLine} />
 
-      <section aria-label="Tes équipages" aria-busy={state.status === 'loading'} className="mt-6">
+      <section
+        aria-label="Tes équipages"
+        aria-busy={state.status === 'loading'}
+        className="mt-5 px-4 md:mt-6 md:px-0"
+      >
         {state.status === 'loading' && <p role="status">Chargement de tes équipages…</p>}
 
         {state.status === 'error' && (
@@ -87,7 +92,7 @@ export function CrewsPage() {
         )}
 
         {state.status === 'ready' && state.crews.length > 0 && (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="grid gap-4 lg:grid-cols-2 lg:gap-6">
             {state.crews.map((crew) => (
               <li key={crew.id}>
                 <CrewCard crew={crew} onLeft={removeCrew} />
@@ -97,10 +102,21 @@ export function CrewsPage() {
         )}
       </section>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:max-w-4xl">
+      <div className="mt-8 grid gap-4 px-4 md:grid-cols-2 md:gap-5 md:px-0 lg:grid-cols-3 lg:gap-6">
         <CreateCrewForm onCreated={addCrew} />
         <JoinCrewForm onJoined={addCrew} />
+        <div className="hidden flex-col items-center justify-center gap-2 text-center lg:flex">
+          <img
+            src={shipImg}
+            alt=""
+            width={768}
+            height={788}
+            draggable={false}
+            className="w-40 animate-bob select-none"
+          />
+          <p className="font-hand text-2xl text-balance text-sea">{caveatLine}</p>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
