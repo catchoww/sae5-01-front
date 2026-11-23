@@ -99,6 +99,7 @@ export function JoinCrewForm({ onJoined }: { onJoined: (crew: Crew) => void }) {
           autoCapitalize="characters"
           spellCheck={false}
           placeholder="8 caractères"
+          inputClassName="font-mono tracking-widest"
           required
           value={code}
           onChange={handleChange}
