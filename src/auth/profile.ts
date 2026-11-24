@@ -7,6 +7,12 @@ export type Profile = {
   lastName: string;
   email: string;
   sealCount: number;
+  /** Haltes solved over every hunt the player joined. */
+  riddlesSolved: number;
+  /** Best place among the players of the hunts they finished, `null` before the first one. */
+  bestRank: number | null;
+  /** Counted time of the finished hunts, in seconds. */
+  totalTimeSeconds: number;
 };
 
 export type ProfileState =
