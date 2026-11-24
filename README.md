@@ -52,9 +52,8 @@ their profile.
   found and a zone around the running halte, never its exact point. The map library loads with that
   screen only and stays out of the PWA install.
 
-« Chasses » and « Mes chasses » only show their title for now: the hunts, the riddles and the
-leaderboard are not wired to the API yet. `src/data/sample.ts` holds sample data shaped like the
-API for the screens being built.
+« Chasses », « Mes chasses », the riddle screen, the results and the leaderboard read the API too:
+the app holds no sample data.
 
 | Route       | Page                                    | Signed in |
 | ----------- | --------------------------------------- | --------- |
