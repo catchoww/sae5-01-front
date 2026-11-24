@@ -108,8 +108,8 @@ export function JoinHuntForm({ huntId, titleId, onCancel }: JoinHuntFormProps) {
         setCrewName('');
       }
       await joinHunt(huntId, crewId);
-      // TODO: open /hunts/{id}/ready once that screen reads the participation from the API
-      navigate('/my-hunts');
+      // Straight to the start of the hunt: the ready screen opens its first halte.
+      navigate(`/hunts/${huntId}/ready`);
     } catch (caught) {
       const serverNameError = violationsByField(caught).name;
       if (serverNameError) {
