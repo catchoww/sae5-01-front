@@ -76,6 +76,7 @@ the app holds no sample data.
 | Map          | MapLibre GL on the OpenFreeMap tiles    |
 | PWA          | vite-plugin-pwa                         |
 | Code quality | ESLint, Prettier, Husky and lint-staged |
+| Tests        | Vitest                                  |
 | Containers   | Docker, nginx to serve the built files  |
 
 The interface is designed for phones first: navigation stays within thumb reach, readable outdoors,
@@ -126,12 +127,21 @@ The `VITE_` variables are written into the JavaScript at build time: changing on
 | `npm run build`        | type check, then production build into `dist/`                    |
 | `npm run preview`      | serves the production build locally                               |
 | `npm run lint`         | ESLint                                                            |
+| `npm test`             | runs the tests once                                               |
+| `npm run test:watch`   | runs the tests again at each change                               |
 | `npm run format`       | formats `src/` with Prettier                                      |
 | `npm run format:check` | checks the formatting without changing anything                   |
 
 At each commit, Husky runs lint-staged on the staged files: `eslint --fix` and Prettier, which also
-sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm run format:check` and
-`npm run build` on every merge request and on `main`. There are no automated tests yet.
+sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm test`, `npm run format:check` and
+`npm run build` on every merge request and on `main`.
+
+### Tests
+
+Vitest tests the helpers every screen relies on: durations, Roman numerals, bag objects, seal
+letters, initials and short names, difficulty, emblems, password strength, the form checks and the
+page opened after sign-in. Each test sits next to its helper, in a `.test.ts` file. They need no
+browser nor back: `npm test` runs them in a few seconds.
 
 ## Styling
 
