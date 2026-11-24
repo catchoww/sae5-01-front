@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { fetchLeaderboard } from '../api/leaderboard';
 import { fetchMyParticipations } from '../api/participations';
+import { refreshProfile } from '../auth/profile';
 import { signOut } from '../auth/session';
 import { useProfile } from '../auth/useProfile';
 import { useSession } from '../auth/useSession';
@@ -20,7 +20,7 @@ import { Card } from '../components/ui/Card';
 import { Notice } from '../components/ui/Notice';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { initials, sealLetter } from '../lib/exports';
-import type { HuntLeaderboard, MyParticipation } from '../types/exports';
+import type { MyParticipation } from '../types/exports';
 
 type HuntsState =
   | { status: 'loading' }
@@ -43,61 +43,13 @@ function formatHours(seconds: number): string {
 }
 
 /**
- * The running riddle is not solved yet, the last one of a paused hunt is.
- * Capped at the hunt's riddles: `currentRiddleNumber` is the riddle's
- * `orderInHunt`, which does not always count from 1.
- */
-function solvedRiddles(participation: MyParticipation): number {
-  const { status, currentRiddleNumber, totalRiddles } = participation;
-  if (status === 'finished') {
-    return totalRiddles;
-  }
-  const solved = status === 'paused' ? currentRiddleNumber : currentRiddleNumber - 1;
-  return Math.min(Math.max(solved, 0), totalRiddles);
-}
-
-/**
- * The player's place among the players only: `rank` counts the crews too, so
- * a faster crew would push the player down one place.
- */
-function individualRank(leaderboard: HuntLeaderboard): number | null {
-  const own = leaderboard.lines.find((line) => line.kind === 'player' && line.mine);
-  if (!own) {
-    return null;
-  }
-  const above = leaderboard.lines.filter((line) => line.rank < own.rank);
-  // Below the top 10 the lines in between are not sent: keep the back's rank,
-  // never better than the real one.
-  if (above.length < own.rank - 1) {
-    return own.rank;
-  }
-  return above.filter((line) => line.kind === 'player').length + 1;
-}
-
-/**
- * The player's individual place in each hunt they finished, the best one kept.
- * A leaderboard that fails (an archived hunt, ...) is left out of the best rank.
- */
-async function bestRankOf(
-  participations: MyParticipation[],
-  signal: AbortSignal,
-): Promise<number | null> {
-  const results = await Promise.allSettled(
-    participations.map((participation) => fetchLeaderboard(participation.treasureHunt.id, signal)),
-  );
-  const ranks = results
-    .map((result) => (result.status === 'fulfilled' ? individualRank(result.value) : null))
-    .filter((rank): rank is number => rank !== null);
-  return ranks.length > 0 ? Math.min(...ranks) : null;
-}
-
-/**
  * The player and the seals they won. On phones the sea header runs to the
  * screen edges; from md: it becomes a card with the stats inside, and from
  * lg: the seals move to a second column.
  *
- * Until the API answers, and if it fails, the counters stay at 0 and no seal
- * is shown.
+ * The three stats come from GET /api/me, asked again when the screen opens so
+ * that a hunt finished during the session counts. Until the API answers, and
+ * if it fails, the counters stay at 0 and no seal is shown.
  */
 export function ProfilePage() {
   const [, navigate] = useLocation();
@@ -109,19 +61,16 @@ export function ProfilePage() {
   const profileState = useProfile();
   const isTablet = useMediaQuery('(min-width: 48rem)');
   const [hunts, setHunts] = useState<HuntsState>({ status: 'loading' });
-  const [bestRank, setBestRank] = useState<number | null>(null);
   const profile = profileState.status === 'ready' ? profileState.profile : null;
+
+  useEffect(refreshProfile, []);
 
   useEffect(() => {
     const controller = new AbortController();
     fetchMyParticipations(controller.signal)
-      .then(async (participations) => {
-        setHunts({ status: 'ready', participations });
-        const finished = participations.filter(({ status }) => status === 'finished');
-        // The rank never takes the participations down with it, even on a malformed answer.
-        const rank = await bestRankOf(finished, controller.signal).catch(() => null);
+      .then((participations) => {
         if (!controller.signal.aborted) {
-          setBestRank(rank);
+          setHunts({ status: 'ready', participations });
         }
       })
       .catch(() => {
@@ -144,16 +93,7 @@ export function ProfilePage() {
   const finishedLabel =
     sealCount > 1 ? `${sealCount} chasses terminées` : `${sealCount} chasse terminée`;
 
-  let haltes = 0;
-  let seconds = 0;
-  for (const participation of participations) {
-    haltes += solvedRiddles(participation);
-    // Only finished hunts count, as for the leaderboard: an abandoned one never stops its clock.
-    if (participation.status === 'finished') {
-      seconds += participation.elapsedSeconds;
-    }
-  }
-
+  const bestRank = profile?.bestRank ?? null;
   let rankLabel: ReactNode = (
     <>
       <span aria-hidden="true">—</span>
@@ -166,9 +106,10 @@ export function ProfilePage() {
   const emptySlots = slots - finished.length;
 
   const stats = [
-    { value: haltes, label: 'haltes' },
+    { value: profile?.riddlesSolved ?? 0, label: 'haltes' },
     { value: rankLabel, label: 'meilleur rang' },
-    { value: formatHours(seconds), label: 'de chasse' },
+    // Only finished hunts count, as for the leaderboard: an abandoned one never stops its clock.
+    { value: formatHours(profile?.totalTimeSeconds ?? 0), label: 'de chasse' },
   ];
 
   function handleSignOut() {
@@ -205,7 +146,7 @@ export function ProfilePage() {
         </header>
 
         <ul
-          aria-busy={hunts.status === 'loading'}
+          aria-busy={profileState.status === 'loading'}
           className="mt-5.5 flex gap-2.5 px-4 md:mt-2.5 md:gap-3.5 md:pb-4"
         >
           {stats.map(({ value, label }) => (
