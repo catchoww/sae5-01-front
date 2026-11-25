@@ -51,6 +51,9 @@ their profile.
   key nor account, drawn by MapLibre GL in the palette. It shows the player's position, the haltes
   found and a zone around the running halte, never its exact point. The map library loads with that
   screen only and stays out of the PWA install.
+- The GPS halte: « Je suis arrivé ! » sends the position only once its margin of error fits in the
+  radius of the halte. A vaguer one, such as a network estimate indoors or under trees, gets ten
+  seconds to sharpen; then the player is told how precise it is and to move into the open.
 
 « Chasses », « Mes chasses », the riddle screen, the results and the leaderboard read the API too:
 the app holds no sample data.
@@ -139,9 +142,10 @@ sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm test`, `npm run 
 ### Tests
 
 Vitest tests the helpers every screen relies on: durations, Roman numerals, bag objects, seal
-letters, initials and short names, difficulty, emblems, password strength, the form checks and the
-page opened after sign-in. Each test sits next to its helper, in a `.test.ts` file. They need no
-browser nor back: `npm test` runs them in a few seconds.
+letters, initials and short names, difficulty, emblems, password strength, the form checks, the
+page opened after sign-in and the accuracy a position needs before it is sent. Each test sits next
+to its helper, in a `.test.ts` file. They need no browser nor back: `npm test` runs them in a few
+seconds.
 
 ## Styling
 
