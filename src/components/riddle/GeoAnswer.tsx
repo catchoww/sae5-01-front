@@ -4,7 +4,7 @@ import { FlagIcon } from '../icons/FlagIcon';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/Notice';
 
-type Status = 'idle' | 'locating' | 'denied' | 'unavailable';
+type Status = 'idle' | 'locating' | 'timeout' | 'denied' | 'unavailable';
 
 type GeoAnswerProps = {
   riddle: RunningGeoRiddle;
@@ -37,7 +37,15 @@ export function GeoAnswer({ riddle, onAnswer }: GeoAnswerProps) {
           setStatus('idle');
         }
       },
-      (error) => setStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable'),
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          setStatus('denied');
+        } else if (error.code === error.TIMEOUT) {
+          setStatus('timeout');
+        } else {
+          setStatus('unavailable');
+        }
+      },
       { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
     );
   }
@@ -47,6 +55,11 @@ export function GeoAnswer({ riddle, onAnswer }: GeoAnswerProps) {
       <p className="text-sm font-semibold text-ink-soft">
         Valide quand tu es à moins de {riddle.radiusMeter} m du lieu.
       </p>
+      {status === 'timeout' && (
+        <Notice variant="error" role="alert">
+          Ta position met trop de temps à arriver. Mets-toi à découvert, puis réessaie.
+        </Notice>
+      )}
       {status === 'denied' && (
         <Notice variant="error" role="alert">
           Ta position est bloquée pour ce site. Autorise la localisation dans les réglages du
