@@ -9,6 +9,13 @@ export interface RunningProgress {
   penaltySeconds: number;
 }
 
+/** The circle drawn on the map for the running riddle: its place lies inside, never at the center. */
+export interface RiddleZone {
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusMeter: number;
+}
+
 interface RunningRiddleBase {
   id: number;
   order: number;
@@ -17,8 +24,8 @@ interface RunningRiddleBase {
   timeLimitSeconds: number | null;
   placeName: string | null;
   placeImagePath: string | null;
-  placeLatitude: number | null;
-  placeLongitude: number | null;
+  /** Where to look on the map, never the place itself; `null` when the riddle has no place. */
+  zone: RiddleZone | null;
   progress: RunningProgress;
 }
 
