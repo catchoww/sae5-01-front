@@ -142,9 +142,10 @@ sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm test`, `npm run 
 ### Tests
 
 Vitest tests the helpers every screen relies on: durations, Roman numerals, bag objects, seal
-letters, initials and short names, difficulty, emblems, password strength, the form checks and the
-page opened after sign-in. Each test sits next to its helper, in a `.test.ts` file. They need no
-browser nor back: `npm test` runs them in a few seconds.
+letters, initials and short names, difficulty, emblems, password strength, the form checks, the
+page opened after sign-in and the accuracy a position needs before it is sent. Each test sits next
+to its helper, in a `.test.ts` file. They need no browser nor back: `npm test` runs them in a few
+seconds.
 
 ## Styling
 
