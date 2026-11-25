@@ -19,9 +19,10 @@ type Point = { latitude: number; longitude: number };
 /** A halte placed on the map, numbered by its order in the hunt. */
 export type MapHalte = Point & { order: number };
 
-const ZONE_RADIUS_METERS = 80;
+/** The zone the API draws around the running halte: its point lies inside, away from the center. */
+export type MapZone = { order: number; center: Point; radiusMeter: number };
+
 const METERS_PER_DEGREE = 111_320;
-const GOLDEN_ANGLE = 2.39996;
 /** The IUT, where the map opens before anything is placed on it. */
 const CAMPUS: Point = { latitude: 49.2414, longitude: 4.0628 };
 
@@ -54,17 +55,9 @@ function moved(origin: Point, meters: number, bearing: number): Point {
   };
 }
 
-/**
- * Center of the zone drawn around the running halte, offset in a direction
- * given by its order: the halte lies inside the zone, never at its center.
- */
-function zoneCenter(halte: MapHalte): Point {
-  return moved(halte, ZONE_RADIUS_METERS * 0.55, halte.order * GOLDEN_ANGLE);
-}
-
-function zoneOutline(center: Point): [number, number][] {
+function zoneOutline(center: Point, radiusMeter: number): [number, number][] {
   return Array.from({ length: 65 }, (_, index) => {
-    const point = moved(center, ZONE_RADIUS_METERS, (index / 64) * 2 * Math.PI);
+    const point = moved(center, radiusMeter, (index / 64) * 2 * Math.PI);
     return [point.longitude, point.latitude];
   });
 }
@@ -155,8 +148,8 @@ function PlayerDot() {
 }
 
 type RiddleMapProps = {
-  /** The halte being played: only a zone around it is drawn, never its point. */
-  current: MapHalte | null;
+  /** The zone of the halte being played, as the API sends it: its point never reaches the app. */
+  current: MapZone | null;
   /** The haltes already found, drawn as gold numbered pins. */
   found: MapHalte[];
 };
@@ -167,7 +160,7 @@ type RiddleMapProps = {
  * recenter and zoom; the map falls back to the paper when it cannot load.
  *
  * @example
- * <RiddleMap current={{ order: 4, latitude, longitude }} found={foundHaltes} />
+ * <RiddleMap current={{ order: 4, center, radiusMeter: 80 }} found={foundHaltes} />
  */
 export function RiddleMap({ current, found }: RiddleMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -177,8 +170,7 @@ export function RiddleMap({ current, found }: RiddleMapProps) {
   const [position, setPosition] = useState<Point | null>(null);
   const [positionBlocked, setPositionBlocked] = useState(false);
 
-  const zone = current ? zoneCenter(current) : null;
-  const zoneTop = zone ? moved(zone, ZONE_RADIUS_METERS, 0) : null;
+  const zoneTop = current ? moved(current.center, current.radiusMeter, 0) : null;
   const trail = JSON.stringify(
     [...found]
       .sort((a, b) => a.order - b.order)
@@ -188,10 +180,10 @@ export function RiddleMap({ current, found }: RiddleMapProps) {
 
   function pointsToShow(): Point[] {
     const points: Point[] = [...found];
-    if (zone) {
+    if (current) {
       points.push(
         ...[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((bearing) =>
-          moved(zone, ZONE_RADIUS_METERS, bearing),
+          moved(current.center, current.radiusMeter, bearing),
         ),
       );
     }
@@ -269,14 +261,15 @@ export function RiddleMap({ current, found }: RiddleMapProps) {
     return () => navigator.geolocation.clearWatch(watch);
   }, []);
 
-  const zoneLatitude = zone?.latitude;
-  const zoneLongitude = zone?.longitude;
+  const zoneLatitude = current?.center.latitude;
+  const zoneLongitude = current?.center.longitude;
+  const zoneRadius = current?.radiusMeter;
   useEffect(() => {
     const source = loaded?.map.getSource<GeoJSONSource>(ZONE_SOURCE);
     source?.setData({
       type: 'FeatureCollection',
       features:
-        zoneLatitude === undefined || zoneLongitude === undefined
+        zoneLatitude === undefined || zoneLongitude === undefined || zoneRadius === undefined
           ? []
           : [
               {
@@ -284,12 +277,14 @@ export function RiddleMap({ current, found }: RiddleMapProps) {
                 properties: {},
                 geometry: {
                   type: 'Polygon',
-                  coordinates: [zoneOutline({ latitude: zoneLatitude, longitude: zoneLongitude })],
+                  coordinates: [
+                    zoneOutline({ latitude: zoneLatitude, longitude: zoneLongitude }, zoneRadius),
+                  ],
                 },
               },
             ],
     });
-  }, [loaded, zoneLatitude, zoneLongitude]);
+  }, [loaded, zoneLatitude, zoneLongitude, zoneRadius]);
 
   useEffect(() => {
     const coordinates = JSON.parse(trail) as [number, number][];
@@ -344,9 +339,9 @@ export function RiddleMap({ current, found }: RiddleMapProps) {
             <HaltePin order={halte.order} />
           </MapMarker>
         ))}
-      {loaded && current && zone && zoneTop && (
+      {loaded && current && zoneTop && (
         <>
-          <MapMarker {...loaded} at={zone}>
+          <MapMarker {...loaded} at={current.center}>
             <span aria-hidden="true" className="font-display text-3xl text-burgundy">
               ?
             </span>

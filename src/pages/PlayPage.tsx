@@ -145,12 +145,15 @@ export function PlayPage() {
       {/* The API never sends the places of the solved riddles: only the running one is drawn. */}
       <RiddleMap
         current={
-          riddle.placeLatitude === null || riddle.placeLongitude === null
+          riddle.zone === null
             ? null
             : {
                 order: riddle.order,
-                latitude: riddle.placeLatitude,
-                longitude: riddle.placeLongitude,
+                center: {
+                  latitude: riddle.zone.centerLatitude,
+                  longitude: riddle.zone.centerLongitude,
+                },
+                radiusMeter: riddle.zone.radiusMeter,
               }
         }
         found={[]}
