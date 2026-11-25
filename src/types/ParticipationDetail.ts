@@ -24,9 +24,7 @@ interface RunningRiddleBase {
   timeLimitSeconds: number | null;
   placeName: string | null;
   placeImagePath: string | null;
-  placeLatitude: number | null;
-  placeLongitude: number | null;
-  /** Where to look on the map; `null` when the riddle has no place. */
+  /** Where to look on the map, never the place itself; `null` when the riddle has no place. */
   zone: RiddleZone | null;
   progress: RunningProgress;
 }
