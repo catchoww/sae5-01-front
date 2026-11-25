@@ -7,6 +7,12 @@ export type Profile = {
   lastName: string;
   email: string;
   sealCount: number;
+  /** Haltes solved over every hunt the player joined. */
+  riddlesSolved: number;
+  /** Best place among the players of the hunts they finished, `null` before the first one. */
+  bestRank: number | null;
+  /** Counted time of the finished hunts, in seconds. */
+  totalTimeSeconds: number;
 };
 
 export type ProfileState =
@@ -26,14 +32,7 @@ function setState(next: ProfileState): void {
   listeners.forEach((listener) => listener());
 }
 
-export function loadProfile(): void {
-  const token = getSession()?.token ?? null;
-  if (!token || token === loadedToken) {
-    return;
-  }
-  loadedToken = token;
-  setState({ status: 'loading' });
-
+function fetchProfile(token: string): void {
   authRequest<Profile>('/me').then(
     (profile) => {
       // The session may have changed while the request was running.
@@ -42,11 +41,36 @@ export function loadProfile(): void {
       }
     },
     () => {
-      if (loadedToken === token) {
+      // A failed refresh keeps the profile already shown.
+      if (loadedToken === token && state.status !== 'ready') {
         setState({ status: 'error' });
       }
     },
   );
+}
+
+export function loadProfile(): void {
+  const token = getSession()?.token ?? null;
+  if (!token || token === loadedToken) {
+    return;
+  }
+  loadedToken = token;
+  setState({ status: 'loading' });
+  fetchProfile(token);
+}
+
+/**
+ * Asks GET /api/me again, the profile shown staying until it answers: the
+ * profile screen counts a hunt finished during the session, and a profile that
+ * failed to load gets another try. Nothing to do while the first load runs.
+ */
+export function refreshProfile(): void {
+  const token = getSession()?.token ?? null;
+  if (!token || token !== loadedToken || state.status === 'loading') {
+    loadProfile();
+    return;
+  }
+  fetchProfile(token);
 }
 
 subscribeToSession(() => {
