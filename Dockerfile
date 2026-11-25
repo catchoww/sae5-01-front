@@ -15,5 +15,6 @@ RUN npm run build
 FROM nginx:alpine
 ENV BACK_URL=http://host.docker.internal:8000
 COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
+COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
