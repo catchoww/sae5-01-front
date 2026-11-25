@@ -51,6 +51,9 @@ their profile.
   key nor account, drawn by MapLibre GL in the palette. It shows the player's position, the haltes
   found and a zone around the running halte, never its exact point. The map library loads with that
   screen only and stays out of the PWA install.
+- The GPS halte: « Je suis arrivé ! » sends the position only once its margin of error fits in the
+  radius of the halte. A vaguer one, such as a network estimate indoors or under trees, gets ten
+  seconds to sharpen; then the player is told how precise it is and to move into the open.
 
 « Chasses », « Mes chasses », the riddle screen, the results and the leaderboard read the API too:
 the app holds no sample data.
