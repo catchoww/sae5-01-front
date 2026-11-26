@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { Link } from 'wouter';
 
 type CommonProps = {
@@ -10,6 +10,8 @@ type CommonProps = {
 type IconButtonAsButton = CommonProps &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & {
     href?: undefined;
+    /** React 19 passes it as a prop: the caller can move the focus back to the button. */
+    ref?: Ref<HTMLButtonElement>;
   };
 
 type IconButtonAsLink = CommonProps &
