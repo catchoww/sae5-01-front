@@ -123,6 +123,10 @@ a `.env.local` file, which Git ignores.
 The `VITE_` variables are written into the JavaScript at build time: changing one means restarting
 `npm run dev` or building again.
 
+`BACK_URL` is the one variable that is not in `.env`: Docker Compose reads that file too, and would
+then send the image's nginx to `localhost`, the container itself. Its default sits in
+`vite.config.ts`; to use another back with the dev server, set it in `.env.local`.
+
 ## Scripts
 
 | Command                | What it does                                                      |
