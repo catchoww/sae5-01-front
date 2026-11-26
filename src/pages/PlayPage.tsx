@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Redirect, useLocation, useParams } from 'wouter';
 import { ApiError } from '../api/client';
 import { fetchHuntParticipation, fetchParticipation, sendAnswer } from '../api/participations';
 import { APP_NAME } from '../brand';
 import { GameHeader } from '../components/game/GameHeader';
 import { GameLoadStatus } from '../components/game/GameLoadStatus';
+import { LeaveHalteConfirm } from '../components/game/LeaveHalteConfirm';
 import { RiddleMap } from '../components/game/RiddleMap';
 import { ChoiceAnswer } from '../components/riddle/ChoiceAnswer';
 import { FreeTextAnswer } from '../components/riddle/FreeTextAnswer';
@@ -49,6 +50,9 @@ async function loadParticipation(huntId: number, signal: AbortSignal): Promise<P
  * halte is never named nor placed. Without a running riddle the player goes
  * back to the ready screen, or to the result once the hunt is over.
  *
+ * The round button of the header leaves the halte, after a confirmation that
+ * the clock keeps running.
+ *
  * @example
  * <Route path="/hunts/:id/play" component={PlayPage} />
  */
@@ -63,6 +67,8 @@ export function PlayPage() {
   const [addedPenalties, setAddedPenalties] = useState(0);
   const [sendFailed, setSendFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const leaveButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,6 +91,11 @@ export function PlayPage() {
     setAddedPenalties(0);
     setSendFailed(false);
     setAttempt((current) => current + 1);
+  }
+
+  function cancelLeave() {
+    setConfirmingLeave(false);
+    leaveButton.current?.focus();
   }
 
   if (state.status === 'loading' || state.status === 'error') {
@@ -166,6 +177,8 @@ export function PlayPage() {
           stepCurrent={riddle.order}
           bagCount={riddle.order - 1}
           time={formatDuration(elapsedSeconds)}
+          onLeave={() => setConfirmingLeave(true)}
+          leaveButtonRef={leaveButton}
         />
       </div>
 
@@ -181,18 +194,23 @@ export function PlayPage() {
         </div>
         <p className="mt-2 font-riddle text-lg leading-snug italic">{riddle.question}</p>
 
-        {riddle.type === 'free_text' && <FreeTextAnswer onAnswer={submit} />}
-        {riddle.type === 'choice' && <ChoiceAnswer riddle={riddle} onAnswer={submit} />}
-        {riddle.type === 'qr_code' && <QrCodeAnswer onAnswer={submit} />}
-        {riddle.type === 'geo' && <GeoAnswer riddle={riddle} onAnswer={submit} />}
+        {confirmingLeave && <LeaveHalteConfirm onCancel={cancelLeave} className="mt-4" />}
 
-        {sendFailed && (
-          <Notice variant="error" role="alert" className="mt-3">
-            Ta réponse n’est pas partie. Vérifie ta connexion et réessaie.
-          </Notice>
-        )}
+        {/* Hidden, not unmounted, while the player decides: a typed answer or a running scan is kept. */}
+        <div hidden={confirmingLeave}>
+          {riddle.type === 'free_text' && <FreeTextAnswer onAnswer={submit} />}
+          {riddle.type === 'choice' && <ChoiceAnswer riddle={riddle} onAnswer={submit} />}
+          {riddle.type === 'qr_code' && <QrCodeAnswer onAnswer={submit} />}
+          {riddle.type === 'geo' && <GeoAnswer riddle={riddle} onAnswer={submit} />}
 
-        <WrongAnswers riddle={riddle} answers={wrongAnswers} />
+          {sendFailed && (
+            <Notice variant="error" role="alert" className="mt-3">
+              Ta réponse n’est pas partie. Vérifie ta connexion et réessaie.
+            </Notice>
+          )}
+
+          <WrongAnswers riddle={riddle} answers={wrongAnswers} />
+        </div>
       </section>
     </main>
   );
