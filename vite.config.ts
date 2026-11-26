@@ -20,7 +20,12 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['VITE_', 'BACK_']);
   // The API and the back office answer on the app's address, as behind the nginx of the image.
   // The Host header is kept, so the back's redirects stay on this address.
-  const toBack = { target: env.BACK_URL, changeOrigin: false, xfwd: true };
+  // BACK_URL stays out of .env, which Docker Compose reads too: see .env.
+  const toBack = {
+    target: env.BACK_URL || 'http://localhost:8000',
+    changeOrigin: false,
+    xfwd: true,
+  };
   const backProxy = { '/api': toBack, '/creator': toBack };
 
   return {
