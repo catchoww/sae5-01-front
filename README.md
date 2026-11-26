@@ -50,9 +50,10 @@ their profile.
 - The installable app (PWA), updated automatically at the next visit after a deployment.
 - The real map of the riddle screen: OpenStreetMap data from the free OpenFreeMap tiles, with no
   key nor account, drawn by MapLibre GL in the palette. It shows the player's position, the haltes
-  found and a zone around the running halte. The API sends that zone, a center and a radius, never
-  the point of the halte, and the app draws it as it comes. The map library loads with that screen
-  only and stays out of the PWA install.
+  found as gold numbered pins linked by a trail, and a zone around the running halte, and opens
+  framed on all of them. A found halte its designer did not place is left out. The API sends the
+  zone, a center and a radius, never the point of the halte, and the app draws it as it comes. The
+  map library loads with that screen only and stays out of the PWA install.
 - The GPS halte: « Je suis arrivé ! » sends the position only once its margin of error fits in the
   radius of the halte. A vaguer one, such as a network estimate indoors or under trees, gets ten
   seconds to sharpen; then the player is told how precise it is and to move into the open.
@@ -149,9 +150,9 @@ sorts the Tailwind classes. GitLab CI runs `npm run lint`, `npm test`, `npm run 
 
 Vitest tests the helpers every screen relies on: durations, Roman numerals, bag objects, seal
 letters, initials and short names, difficulty, emblems, password strength, the form checks, the
-page opened after sign-in and the accuracy a position needs before it is sent. Each test sits next
-to its helper, in a `.test.ts` file. They need no browser nor back: `npm test` runs them in a few
-seconds.
+page opened after sign-in, the accuracy a position needs before it is sent and the found haltes
+pinned on the map. Each test sits next to its helper, in a `.test.ts` file. They need no browser
+nor back: `npm test` runs them in a few seconds.
 
 ## Styling
 

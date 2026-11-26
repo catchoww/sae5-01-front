@@ -14,7 +14,7 @@ import { QrCodeAnswer } from '../components/riddle/QrCodeAnswer';
 import { WrongAnswers } from '../components/riddle/WrongAnswers';
 import type { WrongAnswer } from '../components/riddle/WrongAnswers';
 import { Notice } from '../components/ui/Notice';
-import { formatDuration, toRoman } from '../lib/exports';
+import { formatDuration, placedHaltes, toRoman } from '../lib/exports';
 import type { ParticipationDetail, RiddleAnswer, RiddleType } from '../types/exports';
 
 const typeLabels: Record<RiddleType, string> = {
@@ -153,7 +153,6 @@ export function PlayPage() {
     <main className="relative h-dvh overflow-hidden surface-paper">
       <title>{`Halte ${numeral} · ${huntName} · ${APP_NAME}`}</title>
 
-      {/* The API never sends the places of the solved riddles: only the running one is drawn. */}
       <RiddleMap
         current={
           riddle.zone === null
@@ -167,7 +166,7 @@ export function PlayPage() {
                 radiusMeter: riddle.zone.radiusMeter,
               }
         }
-        found={[]}
+        found={placedHaltes(detail.foundRiddles)}
       />
 
       <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-10 md:inset-x-8 md:top-8 lg:right-auto lg:left-10 lg:w-120">

@@ -62,13 +62,16 @@ function zoneOutline(center: Point, radiusMeter: number): [number, number][] {
   });
 }
 
+/** Height of a halte pin above its point: the camera keeps it clear of the header. */
+const PIN_HEIGHT = 44;
+
 /** Room left around the points for the header, the buttons and the riddle panel. */
 function cameraPadding(map: MapLibreMap) {
   const { clientWidth: width, clientHeight: height } = map.getContainer();
   if (window.matchMedia('(min-width: 64rem)').matches) {
-    return { top: 140, right: 110, bottom: 80, left: Math.min(width * 0.45, 560) };
+    return { top: 140 + PIN_HEIGHT, right: 110, bottom: 80, left: Math.min(width * 0.45, 560) };
   }
-  return { top: 150, right: 72, bottom: Math.round(height * 0.45), left: 40 };
+  return { top: 150 + PIN_HEIGHT, right: 72, bottom: Math.round(height * 0.45), left: 40 };
 }
 
 function showAll({ maplibre, map }: Loaded, points: Point[], animate: boolean) {
