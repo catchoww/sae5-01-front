@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import { Link, Redirect, useSearch } from 'wouter';
-import { ApiError } from '../api/client';
 import ship from '../assets/illustrations/ship.webp';
 import { nextPath } from '../auth/nextPath';
 import { hasExpired, signIn } from '../auth/session';
+import { signInErrorMessage } from '../auth/signInError';
 import { useSession } from '../auth/useSession';
 import { APP_NAME } from '../brand';
 import { AuthLayout } from '../components/layout/AuthLayout';
@@ -27,16 +27,6 @@ function validate(values: Values): FormErrors<Name> {
     email: emailError(values.email),
     password: requiredError(values.password, 'Indique ton mot de passe.'),
   });
-}
-
-function signInErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.status === 401) {
-    return 'Adresse ou mot de passe incorrect.';
-  }
-  if (error instanceof ApiError) {
-    return 'Le serveur a rencontré un problème. Réessaie dans un instant.';
-  }
-  return 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.';
 }
 
 export function SignInPage() {
