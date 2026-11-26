@@ -50,6 +50,15 @@ export type RunningGeoRiddle = RunningRiddleBase & { type: 'geo'; radiusMeter: n
 export type RunningRiddle =
   RunningFreeTextRiddle | RunningChoiceRiddle | RunningQrCodeRiddle | RunningGeoRiddle;
 
+/** A halte already found: its place, unless its designer did not put it on the map. */
+export interface FoundRiddle {
+  order: number;
+  placeName: string | null;
+  placeLatitude: number | null;
+  placeLongitude: number | null;
+  solvedAt: string;
+}
+
 /**
  * GET /api/participations/{id}. The riddles not unlocked yet never leave the
  * server, so only the running one is here.
@@ -66,6 +75,8 @@ export interface ParticipationDetail {
   penaltySeconds: number;
   /** `null` while no riddle runs: before the start, between two riddles, at the end. */
   currentRiddle: RunningRiddle | null;
+  /** The haltes found so far, in the order of the course. */
+  foundRiddles: FoundRiddle[];
 }
 
 /** Body of POST /api/participations/{id}/answers: only the field of the riddle's type. */
