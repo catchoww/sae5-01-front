@@ -38,6 +38,8 @@ their profile.
 ## What Works Today
 
 - The home page, with a background music the player turns on and off; the choice is remembered.
+  The music file is not part of this public copy, its license being unknown: the button switches
+  back off when the file is missing.
 - Sign-up and sign-in against the API, with the API's validation messages shown on each field.
 - The session: the JWT is kept in `localStorage`, so a reload keeps the player signed in. It is
   dropped when it expires or when the API refuses it, and the sign-in page then says the session
