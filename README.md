@@ -9,6 +9,13 @@ This repository holds the players' interface, an installable web app built mobil
 the Web API of the [`sae5-01-back`](https://github.com/catchoww/sae5-01-back)
 repository, which also hosts the designers' back office.
 
+## Live Demo
+
+<https://chasse-au-tresor-demo.onrender.com>, with the [demo accounts](#demo-accounts) and a dataset
+reset every hour. The service sleeps when nobody uses it: the first page then takes about a minute.
+The image is built from the [`sae5-01-back`](https://github.com/catchoww/sae5-01-back) repository
+(`docker/demo/`).
+
 ## Team
 
 | First Name LAST NAME     |
