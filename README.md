@@ -1,8 +1,9 @@
 # Treasure Hunt: User Interface
 
-[![pipeline status](https://github.com/catchoww/sae5-01-front/badges/main/pipeline.svg)](https://github.com/catchoww/sae5-01-front/-/commits/main)
-
 SAÉ 5.01 project, BUT Informatique, IUT de Reims.
+
+This is a copy of the repository the team worked in on the IUT's GitLab. The whole history is
+kept; only the authors' e-mail addresses and university logins were removed.
 
 This repository holds the players' interface, an installable web app built mobile first. It calls
 the Web API of the [`sae5-01-back`](https://github.com/catchoww/sae5-01-back)
@@ -10,13 +11,13 @@ repository, which also hosts the designers' back office.
 
 ## Team
 
-| First Name LAST NAME     | Login    |
-| ------------------------ | -------- |
-| Ethan SERVILLE           | - |
-| Yannyck DJO-DJOLO AYESSA | - |
-| Bastien DEHETRE-CORDIER  | - |
-| Nathan GROSS             | - |
-| Timoti GOMES DOS SANTOS  | - |
+| First Name LAST NAME     |
+| ------------------------ |
+| Ethan SERVILLE           |
+| Yannyck DJO-DJOLO AYESSA |
+| Bastien DEHETRE-CORDIER  |
+| Nathan GROSS             |
+| Timoti GOMES DOS SANTOS  |
 
 ## What the Application Does
 
