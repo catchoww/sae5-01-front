@@ -22,6 +22,9 @@ import {
 type Values = { email: string; password: string };
 type Name = keyof Values;
 
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL;
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD;
+
 function validate(values: Values): FormErrors<Name> {
   return compactErrors({
     email: emailError(values.email),
@@ -32,7 +35,10 @@ function validate(values: Values): FormErrors<Name> {
 export function SignInPage() {
   const session = useSession();
   const search = useSearch();
-  const [values, setValues] = useState<Values>({ email: '', password: '' });
+  const [values, setValues] = useState<Values>({
+    email: DEMO_EMAIL ?? '',
+    password: DEMO_PASSWORD ?? '',
+  });
   const [errors, setErrors] = useState<FormErrors<Name>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -103,6 +109,13 @@ export function SignInPage() {
         {sessionExpired && !formError && (
           <Notice variant="info" role="status">
             Ta session a expiré, reconnecte-toi.
+          </Notice>
+        )}
+
+        {DEMO_EMAIL && (
+          <Notice variant="info">
+            Compte de démo, déjà rempli : <strong>{DEMO_EMAIL}</strong>, mot de passe{' '}
+            <strong>{DEMO_PASSWORD}</strong>
           </Notice>
         )}
 
